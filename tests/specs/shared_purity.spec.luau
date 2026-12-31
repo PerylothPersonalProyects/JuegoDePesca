@@ -42,6 +42,35 @@ local FORBIDDEN_REPLICATED = {
 	"processedPurchases",
 }
 
+-- Guardas de cliente y adapters (R13/R14): ServerScriptService, adapters de pesca y cliente.
+local LEGACY_ROOTS = {
+	"src/ServerScriptService",
+	"src/ServerStorage/Fishing/Adapters",
+	"src/StarterPlayer",
+}
+
+-- APIs legacy de Roblox: se prohiben como llamadas GLOBALES (bare). `task.wait(`, `task.delay(`,
+-- `task.spawn(` y métodos como `runner:tick(` van tras '.' o ':' y no cuentan.
+local FORBIDDEN_LEGACY = {
+	"wait(",
+	"spawn(",
+	"delay(",
+	"tick(",
+}
+
+-- `game.X` prohibido: los servicios van por `game:GetService`. Estas props de DataModel son
+-- valores (no servicios) y no tienen equivalente por GetService.
+local ALLOWED_GAME_PROPS = {
+	PlaceId = true,
+	GameId = true,
+	JobId = true,
+}
+
+local FORBIDDEN_STRUCTURE = {
+	"StarterPack",
+	'"Tool"',
+}
+
 local EXT = ".luau"
 
 export type Violation = {
@@ -125,6 +154,57 @@ local function scanSource(source: string, tokens: { string }): { Violation }
 		end
 		return a.token < b.token
 	end)
+	return violations
+end
+
+local function sortViolations(violations: { Violation }): ()
+	table.sort(violations, function(a: Violation, b: Violation): boolean
+		if a.line ~= b.line then
+			return a.line < b.line
+		end
+		return a.token < b.token
+	end)
+end
+
+-- Llamadas legacy globales (wait/spawn/delay/tick). Se saltan las que van tras ':' o '.'.
+local function scanLegacy(source: string, tokens: { string }): { Violation }
+	local violations: { Violation } = {}
+	for _, token in tokens do
+		local start = 1
+		while true do
+			local index = string.find(source, token, start, true)
+			if index == nil then
+				break
+			end
+			local before = string.sub(source, index - 1, index - 1)
+			if before ~= ":" and before ~= "." then
+				table.insert(violations, { token = token, line = lineAt(source, index) })
+			end
+			start = index + 1
+		end
+	end
+	sortViolations(violations)
+	return violations
+end
+
+-- Indexado `game.X`: viola salvo las props de DataModel allowlisted.
+local function scanGameIndex(source: string): { Violation }
+	local violations: { Violation } = {}
+	local start = 1
+	while true do
+		local index = string.find(source, "game.", start, true)
+		if index == nil then
+			break
+		end
+		local before = string.sub(source, index - 1, index - 1)
+		if not isWordChar(before) then
+			local name = string.match(string.sub(source, index + 5), "^(%a[%w_]*)")
+			if name == nil or ALLOWED_GAME_PROPS[name] ~= true then
+				table.insert(violations, { token = "game.", line = lineAt(source, index) })
+			end
+		end
+		start = index + 1
+	end
 	return violations
 end
 
@@ -311,6 +391,88 @@ local function run(harness: Harness.Module): Harness.Results
 			t.expect(hits[1].path)
 				.toBe("src/ServerStorage/Fishing/Adapters/FishingCycleRunner.luau")
 			t.expect(hits[1].count).toBe(1)
+		end)
+	end)
+
+	t.describe("guardas de cliente y adapters (R13/R14)", function()
+		for _, root in LEGACY_ROOTS do
+			local files: { string } = {}
+			if fs.isDir(root) then
+				collectLuauFiles(root, files)
+			end
+			table.sort(files)
+			t.it("hay módulos .luau en " .. root, function()
+				t.expect(#files > 0).toBe(true)
+			end)
+			for _, path in files do
+				t.it("sin APIs legacy (wait/spawn/delay/tick) en " .. path, function()
+					local violations = scanLegacy(fs.readFile(path), FORBIDDEN_LEGACY)
+					assertNoViolations(path, violations, "API legacy")
+				end)
+
+				t.it("sin indexar game. en " .. path, function()
+					local violations = scanGameIndex(fs.readFile(path))
+					assertNoViolations(path, violations, "indexado de game")
+				end)
+			end
+		end
+
+		t.it("sin StarterPack ni Tool en src/ ni en el manifiesto", function()
+			local files: { string } = {}
+			collectFiles("src", files, nil)
+			table.sort(files)
+			for _, path in files do
+				local violations = scanSource(fs.readFile(path), FORBIDDEN_STRUCTURE)
+				assertNoViolations(path, violations, "token estructural prohibido")
+			end
+			local manifestViolations =
+				scanSource(fs.readFile("default.project.json"), FORBIDDEN_STRUCTURE)
+			assertNoViolations("default.project.json", manifestViolations, "token estructural")
+		end)
+
+		t.it(
+			"el HUD arma la ScreenGui por código con ResetOnSpawn=false (sin StarterGui)",
+			function()
+				local hud = fs.readFile("src/StarterPlayer/StarterPlayerScripts/Fishing/Hud.luau")
+				t.expect(string.find(hud, "ResetOnSpawn = false", 1, true) ~= nil).toBe(true)
+				t.expect(string.find(hud, "ScreenGui", 1, true) ~= nil).toBe(true)
+				local files: { string } = {}
+				collectLuauFiles("src/StarterPlayer", files)
+				for _, path in files do
+					local source = fs.readFile(path)
+					local violations = scanSource(source, { "StarterGui" })
+					assertNoViolations(path, violations, "StarterGui prohibido")
+				end
+				-- Sin ids externos de assets/sonido (rbxassetid:// / http de assets).
+				for _, path in files do
+					local source = fs.readFile(path)
+					if
+						string.find(source, "rbxassetid://", 1, true) ~= nil
+						or string.find(source, "rbxasset://", 1, true) ~= nil
+						or string.find(source, "SoundId", 1, true) ~= nil
+					then
+						error(string.format("asset/sonido externo en %s", path), 2)
+					end
+				end
+			end
+		)
+
+		t.it("scanners: detectan legacy y game. inyectados, toleran task.* y métodos", function()
+			t.expect(#scanLegacy("local x = wait(1)\n", FORBIDDEN_LEGACY)).toBe(1)
+			t.expect(#scanLegacy("tick()\n", FORBIDDEN_LEGACY)).toBe(1)
+			t.expect(#scanLegacy("spawn(f)\n", FORBIDDEN_LEGACY)).toBe(1)
+			t.expect(#scanLegacy("delay(1, f)\n", FORBIDDEN_LEGACY)).toBe(1)
+			t.expect(#scanLegacy("local x = task.wait(1)\n", FORBIDDEN_LEGACY)).toBe(0)
+			t.expect(#scanLegacy("runner:tick(now, dt)\n", FORBIDDEN_LEGACY)).toBe(0)
+			t.expect(#scanLegacy("task.delay(1, f)\ntask.spawn(f)\n", FORBIDDEN_LEGACY)).toBe(0)
+			local violation = scanLegacy("local a = 1\nwait(2)\n", FORBIDDEN_LEGACY)
+			t.expect(violation[1].token).toBe("wait(")
+			t.expect(violation[1].line).toBe(2)
+			t.expect(#scanGameIndex("local p = game.Players\n")).toBe(1)
+			t.expect(#scanGameIndex("local w = game.Workspace\n")).toBe(1)
+			t.expect(#scanGameIndex("local id = game.PlaceId\n")).toBe(0)
+			t.expect(#scanGameIndex('local r = game:GetService("RunService")\n')).toBe(0)
+			t.expect(#scanGameIndex("local gameplay = 1\n")).toBe(0)
 		end)
 	end)
 
