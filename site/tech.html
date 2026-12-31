@@ -59,7 +59,7 @@
 						</li>
 						<li>
 							<span>Etapa</span>
-							<strong>Base lista · economía próxima</strong>
+							<strong>Vertical v1 · skins + kilos</strong>
 						</li>
 					</ul>
 
@@ -78,8 +78,8 @@
 					<h2 id="estado-titulo">Estado en una mirada</h2>
 					<div class="stats">
 						<article class="stat">
-							<strong>4 / 4</strong>
-							<span>tests offline en verde</span>
+							<strong>165 / 165</strong>
+							<span>tests offline en verde (Lune)</span>
 						</article>
 						<article class="stat">
 							<strong>0 errores</strong>
@@ -108,19 +108,20 @@
 
 					<figure class="diagram">
 						<div class="diagram__scroll">
-							<svg
-								viewBox="0 0 1120 760"
+														<svg
+								viewBox="0 0 1120 720"
 								role="img"
 								aria-labelledby="diagram-title diagram-desc"
 								font-family="Nunito, 'Segoe UI', sans-serif"
 							>
 								<title id="diagram-title">Arquitectura de JuegoDePesca</title>
 								<desc id="diagram-desc">
-									Diagrama de capas: Shared con GameConfig implementado y ProductCatalog
-									planificado; Bootstrap.client y Bootstrap.server como composition roots;
-									ServerStorage con Monetization Core, Adapters y Fishing planificados; y
-									servicios de Roblox conectados a través de los adapters.
+									Capas: Shared con GameConfig y SkinCatalog; composition roots
+									Bootstrap.client y Bootstrap.server; ServerStorage con los dominios
+									Fishing, Passes, Profiles, Leaderboards y Analytics (cada uno con Core
+									puro y Adapters); y los servicios de Roblox conectados por los adapters.
 								</desc>
+
 								<defs>
 									<marker
 										id="arrow-solid"
@@ -133,299 +134,113 @@
 									>
 										<path d="M0 0L10 5L0 10z" fill="#F4FBF7" />
 									</marker>
-									<marker
-										id="arrow-dashed"
-										viewBox="0 0 10 10"
-										refX="8.5"
-										refY="5"
-										markerWidth="7"
-										markerHeight="7"
-										orient="auto-start-reverse"
-									>
-										<path d="M0 0L10 5L0 10z" fill="#FFC24B" />
-									</marker>
 								</defs>
 
 								<!-- Leyenda -->
-								<line x1="40" y1="30" x2="84" y2="30" stroke="#F4FBF7" stroke-width="3" />
-								<text x="94" y="35" fill="#C9E7EA" font-size="13" font-weight="700">
-									Implementado
+								<rect x="40" y="34" width="16" height="16" rx="4" fill="#F4FBF7" />
+								<text x="66" y="47" fill="#C9E7EA" font-size="13" font-weight="700">
+									Implementado · iap-vertical-1
 								</text>
-								<line
-									x1="222"
-									y1="30"
-									x2="266"
-									y2="30"
-									stroke="#FFC24B"
-									stroke-width="3"
-									stroke-dasharray="7 5"
-								/>
-								<text x="276" y="35" fill="#FFD98A" font-size="13" font-weight="700">
-									Planificado · iap-vertical-1
-								</text>
-								<text x="1080" y="35" text-anchor="end" fill="#9FC3CC" font-size="12">
+								<text x="1080" y="47" text-anchor="end" fill="#9FC3CC" font-size="12">
 									Roblox DataModel · Pesca Divertida v0.1.0
 								</text>
 
 								<!-- Shared -->
-								<rect
-									x="270"
-									y="66"
-									width="580"
-									height="132"
-									rx="18"
-									fill="#0A3449"
-									stroke="#8FE0DA"
-									stroke-width="1.5"
-								/>
-								<text x="292" y="95" fill="#8FE0DA" font-size="14" font-weight="800">
-									ReplicatedStorage / Shared
-								</text>
-								<text x="828" y="95" text-anchor="end" fill="#9FC3CC" font-size="12">
-									se replica a cliente y servidor
-								</text>
-								<rect x="292" y="110" width="240" height="68" rx="12" fill="#F4FBF7" />
-								<text
-									x="412"
-									y="139"
-									text-anchor="middle"
-									fill="#062B40"
-									font-size="17"
-									font-weight="800"
-								>
-									GameConfig
-								</text>
-								<text x="412" y="160" text-anchor="middle" fill="#2C5063" font-size="12">
-									config compartida · congelada
-								</text>
-								<rect
-									x="552"
-									y="110"
-									width="276"
-									height="68"
-									rx="12"
-									fill="#0A3449"
-									stroke="#FFC24B"
-									stroke-width="2"
-									stroke-dasharray="7 5"
-								/>
-								<text
-									x="690"
-									y="139"
-									text-anchor="middle"
-									fill="#F4FBF7"
-									font-size="17"
-									font-weight="800"
-								>
-									ProductCatalog
-								</text>
-								<text x="690" y="160" text-anchor="middle" fill="#E8D6A8" font-size="12">
-									packs de Coins · solo metadata
-								</text>
-
-								<!-- Client -->
-								<rect x="70" y="280" width="310" height="92" rx="16" fill="#F4FBF7" />
-								<text x="90" y="314" fill="#062B40" font-size="18" font-weight="800">
-									Bootstrap.client
-								</text>
-								<text x="90" y="336" fill="#2C5063" font-size="12.5">
-									StarterPlayerScripts · LocalScript
-								</text>
-								<text x="90" y="356" fill="#2C5063" font-size="12.5">
-									composition root del cliente
-								</text>
-
-								<!-- Server -->
-								<rect x="740" y="280" width="310" height="92" rx="16" fill="#F4FBF7" />
-								<text x="760" y="314" fill="#062B40" font-size="18" font-weight="800">
-									Bootstrap.server
-								</text>
-								<text x="760" y="336" fill="#2C5063" font-size="12.5">
-									ServerScriptService · único Script
-								</text>
-								<text x="760" y="356" fill="#2C5063" font-size="12.5">
-									composition root del servidor
-								</text>
-
-								<!-- Requires actuales -->
-								<path
-									d="M225 280 L225 246 L430 246 L430 202"
-									fill="none"
-									stroke="#F4FBF7"
-									stroke-width="2.5"
-									marker-end="url(#arrow-solid)"
-								/>
-								<text x="328" y="237" text-anchor="middle" fill="#C9E7EA" font-size="12">
-									require GameConfig
-								</text>
-								<path
-									d="M895 280 L895 246 L690 246 L690 202"
-									fill="none"
-									stroke="#F4FBF7"
-									stroke-width="2.5"
-									marker-end="url(#arrow-solid)"
-								/>
-								<text x="795" y="237" text-anchor="middle" fill="#C9E7EA" font-size="12">
-									require GameConfig
-								</text>
+								<rect x="240" y="72" width="640" height="100" rx="16" fill="#0A3449" stroke="#8FE0DA" stroke-width="1.5" />
+								<text x="262" y="98" fill="#8FE0DA" font-size="14" font-weight="800">ReplicatedStorage / Shared</text>
+								<text x="858" y="98" text-anchor="end" fill="#9FC3CC" font-size="12">se replica</text>
+								<rect x="262" y="112" width="292" height="44" rx="10" fill="#F4FBF7" />
+								<text x="408" y="130" text-anchor="middle" fill="#062B40" font-size="14" font-weight="800">GameConfig</text>
+								<text x="408" y="147" text-anchor="middle" fill="#2C5063" font-size="10.5">config congelada</text>
+								<rect x="568" y="112" width="292" height="44" rx="10" fill="#F4FBF7" />
+								<text x="714" y="130" text-anchor="middle" fill="#062B40" font-size="14" font-weight="800">SkinCatalog</text>
+								<text x="714" y="147" text-anchor="middle" fill="#2C5063" font-size="10.5">metadata de skins · congelada</text>
 
 								<!-- ServerStorage -->
-								<rect
-									x="70"
-									y="430"
-									width="980"
-									height="220"
-									rx="18"
-									fill="#07293C"
-									stroke="#8FE0DA"
-									stroke-width="1.5"
-									stroke-dasharray="4 6"
-									stroke-opacity="0.8"
-								/>
-								<text x="92" y="458" fill="#8FE0DA" font-size="14" font-weight="800">
-									ServerStorage — solo servidor, nunca se replica al cliente
-								</text>
+								<rect x="40" y="208" width="1040" height="280" rx="18" fill="#07293C" stroke="#8FE0DA" stroke-width="1.5" />
+								<text x="60" y="234" fill="#8FE0DA" font-size="14" font-weight="800">ServerStorage — solo servidor, nunca se replica</text>
 
-								<!-- Core -->
-								<rect
-									x="92"
-									y="476"
-									width="296"
-									height="154"
-									rx="14"
-									fill="#0A3449"
-									stroke="#FFC24B"
-									stroke-width="2"
-									stroke-dasharray="7 5"
-								/>
-								<text x="110" y="503" fill="#F4FBF7" font-size="15" font-weight="800">
-									Monetization / Core
-								</text>
-								<text x="110" y="521" fill="#A9C9D2" font-size="11.5">
-									lógica pura de dinero · sin APIs de Roblox
-								</text>
-								<circle cx="116" cy="545" r="3" fill="#FFC24B" />
-								<text x="128" y="550" fill="#F4FBF7" font-size="13" font-weight="700">
-									ProfilePolicy
-								</text>
-								<circle cx="116" cy="571" r="3" fill="#FFC24B" />
-								<text x="128" y="576" fill="#F4FBF7" font-size="13" font-weight="700">
-									ReceiptFlow
-								</text>
-								<circle cx="116" cy="597" r="3" fill="#FFC24B" />
-								<text x="128" y="602" fill="#F4FBF7" font-size="13" font-weight="700">
-									AnalyticsPlan
-								</text>
+								<!-- Columnas por dominio -->
+								<rect x="56" y="250" width="188" height="222" rx="12" fill="#0A3449" stroke="#FFC24B" stroke-width="1.5" />
+								<text x="70" y="274" fill="#F4FBF7" font-size="14" font-weight="800">Fishing</text>
+								<text x="70" y="290" fill="#A9C9D2" font-size="10.5">Core</text>
+								<circle cx="74" cy="310" r="3" fill="#F4FBF7" />
+								<text x="86" y="315" fill="#F4FBF7" font-size="12.5" font-weight="700">FishingRules</text>
+								<text x="100" y="331" fill="#9FC3CC" font-size="10.5">picada · rareza · peso</text>
+								<circle cx="74" cy="350" r="3" fill="#F4FBF7" />
+								<text x="86" y="355" fill="#F4FBF7" font-size="12.5" font-weight="700">FishingFlow</text>
+								<text x="100" y="371" fill="#9FC3CC" font-size="10.5">orquestación · puertos</text>
 
-								<!-- Adapters -->
-								<rect
-									x="408"
-									y="476"
-									width="330"
-									height="154"
-									rx="14"
-									fill="#0A3449"
-									stroke="#FFC24B"
-									stroke-width="2"
-									stroke-dasharray="7 5"
-								/>
-								<text x="426" y="503" fill="#F4FBF7" font-size="15" font-weight="800">
-									Monetization / Adapters
-								</text>
-								<text x="426" y="521" fill="#A9C9D2" font-size="11.5">
-									infraestructura del servidor
-								</text>
-								<circle cx="432" cy="545" r="3" fill="#FFC24B" />
-								<text x="444" y="550" fill="#F4FBF7" font-size="13" font-weight="700">
-									Profile Store · DataStore
-								</text>
-								<circle cx="432" cy="571" r="3" fill="#FFC24B" />
-								<text x="444" y="576" fill="#F4FBF7" font-size="13" font-weight="700">
-									ReceiptAdapter · ProcessReceipt
-								</text>
-								<circle cx="432" cy="597" r="3" fill="#FFC24B" />
-								<text x="444" y="602" fill="#F4FBF7" font-size="13" font-weight="700">
-									AnalyticsSink
-								</text>
+								<rect x="260" y="250" width="188" height="222" rx="12" fill="#0A3449" stroke="#FFC24B" stroke-width="1.5" />
+								<text x="274" y="274" fill="#F4FBF7" font-size="14" font-weight="800">Passes</text>
+								<text x="274" y="290" fill="#A9C9D2" font-size="10.5">Core</text>
+								<circle cx="278" cy="310" r="3" fill="#F4FBF7" />
+								<text x="290" y="315" fill="#F4FBF7" font-size="12.5" font-weight="700">PassLookup</text>
+								<text x="274" y="344" fill="#A9C9D2" font-size="10.5">Adapters</text>
+								<circle cx="278" cy="364" r="3" fill="#FFC24B" />
+								<text x="290" y="369" fill="#F4FBF7" font-size="12.5" font-weight="700">GamePassClient</text>
+								<text x="302" y="385" fill="#9FC3CC" font-size="10.5">ownership en vivo</text>
 
-								<!-- Fishing -->
-								<rect
-									x="758"
-									y="476"
-									width="272"
-									height="154"
-									rx="14"
-									fill="#0A3449"
-									stroke="#FFC24B"
-									stroke-width="2"
-									stroke-dasharray="7 5"
-								/>
-								<text x="776" y="503" fill="#F4FBF7" font-size="15" font-weight="800">
-									Fishing
-								</text>
-								<text x="776" y="521" fill="#A9C9D2" font-size="11.5">
-									recompensas por captura
-								</text>
-								<circle cx="782" cy="545" r="3" fill="#FFC24B" />
-								<text x="794" y="550" fill="#F4FBF7" font-size="13" font-weight="700">
-									FishingRules · Core puro
-								</text>
-								<circle cx="782" cy="571" r="3" fill="#FFC24B" />
-								<text x="794" y="576" fill="#F4FBF7" font-size="13" font-weight="700">
-									FishingService · placeholder
-								</text>
+								<rect x="464" y="250" width="188" height="222" rx="12" fill="#0A3449" stroke="#FFC24B" stroke-width="1.5" />
+								<text x="478" y="274" fill="#F4FBF7" font-size="14" font-weight="800">Profiles</text>
+								<text x="478" y="290" fill="#A9C9D2" font-size="10.5">Core</text>
+								<circle cx="482" cy="306" r="3" fill="#F4FBF7" />
+								<text x="494" y="311" fill="#F4FBF7" font-size="12.5" font-weight="700">ProfileSchema</text>
+								<circle cx="482" cy="326" r="3" fill="#F4FBF7" />
+								<text x="494" y="331" fill="#F4FBF7" font-size="12.5" font-weight="700">ProfilePolicy</text>
+								<text x="478" y="356" fill="#A9C9D2" font-size="10.5">Adapters</text>
+								<circle cx="482" cy="376" r="3" fill="#FFC24B" />
+								<text x="494" y="381" fill="#F4FBF7" font-size="12.5" font-weight="700">DataStoreProfileStore</text>
+								<text x="506" y="397" fill="#9FC3CC" font-size="10.5">UpdateAsync</text>
 
-								<!-- Cableado del servidor (planificado) -->
-								<path
-									d="M895 372 L895 424"
-									fill="none"
-									stroke="#FFC24B"
-									stroke-width="2.5"
-									stroke-dasharray="7 5"
-									marker-end="url(#arrow-dashed)"
-								/>
-								<text x="909" y="404" fill="#FFD98A" font-size="12">
-									cablea adapters y servicios
-								</text>
+								<rect x="668" y="250" width="188" height="222" rx="12" fill="#0A3449" stroke="#FFC24B" stroke-width="1.5" />
+								<text x="682" y="274" fill="#F4FBF7" font-size="14" font-weight="800">Leaderboards</text>
+								<text x="682" y="290" fill="#A9C9D2" font-size="10.5">Core</text>
+								<circle cx="686" cy="306" r="3" fill="#F4FBF7" />
+								<text x="698" y="311" fill="#F4FBF7" font-size="12.5" font-weight="700">LeaderboardAggregate</text>
+								<text x="682" y="344" fill="#A9C9D2" font-size="10.5">Adapters</text>
+								<circle cx="686" cy="364" r="3" fill="#FFC24B" />
+								<text x="698" y="369" fill="#F4FBF7" font-size="12.5" font-weight="700">MemoryLeaderboard</text>
+								<circle cx="686" cy="386" r="3" fill="#FFC24B" />
+								<text x="698" y="391" fill="#F4FBF7" font-size="12.5" font-weight="700">OrderedDataStoreLeaderboard</text>
+
+								<rect x="872" y="250" width="188" height="222" rx="12" fill="#0A3449" stroke="#FFC24B" stroke-width="1.5" />
+								<text x="886" y="274" fill="#F4FBF7" font-size="14" font-weight="800">Analytics</text>
+								<text x="886" y="290" fill="#A9C9D2" font-size="10.5">Core</text>
+								<circle cx="890" cy="306" r="3" fill="#F4FBF7" />
+								<text x="902" y="311" fill="#F4FBF7" font-size="12.5" font-weight="700">AnalyticsPlan</text>
+								<text x="886" y="344" fill="#A9C9D2" font-size="10.5">Adapters</text>
+								<circle cx="890" cy="364" r="3" fill="#FFC24B" />
+								<text x="902" y="369" fill="#F4FBF7" font-size="12.5" font-weight="700">AnalyticsEventSink</text>
+								<text x="914" y="385" fill="#9FC3CC" font-size="10.5">LogCustomEvent</text>
+
+								<!-- Composition roots -->
+								<rect x="40" y="520" width="300" height="76" rx="14" fill="#F4FBF7" />
+								<text x="60" y="549" fill="#062B40" font-size="16" font-weight="800">Bootstrap.client</text>
+								<text x="60" y="568" fill="#2C5063" font-size="11.5">StarterPlayerScripts · LocalScript</text>
+								<text x="60" y="584" fill="#2C5063" font-size="11.5">composition root del cliente</text>
+								<rect x="780" y="520" width="300" height="76" rx="14" fill="#F4FBF7" />
+								<text x="800" y="549" fill="#062B40" font-size="16" font-weight="800">Bootstrap.server</text>
+								<text x="800" y="568" fill="#2C5063" font-size="11.5">ServerScriptService · único Script</text>
+								<text x="800" y="584" fill="#2C5063" font-size="11.5">cablea adapters y servicios</text>
+
+								<!-- Flechas require -->
+								<path d="M190 545 L190 200 L408 200 L408 156" fill="none" stroke="#F4FBF7" stroke-width="2.5" marker-end="url(#arrow-solid)" />
+								<text x="228" y="192" text-anchor="middle" fill="#C9E7EA" font-size="11.5">require Shared</text>
+								<path d="M930 545 L930 200 L714 200 L714 156" fill="none" stroke="#F4FBF7" stroke-width="2.5" marker-end="url(#arrow-solid)" />
 
 								<!-- Servicios de Roblox -->
-								<rect
-									x="70"
-									y="682"
-									width="980"
-									height="56"
-									rx="16"
-									fill="#0F3A50"
-									stroke="#3D7C90"
-									stroke-width="1.5"
-								/>
-								<text
-									x="560"
-									y="715"
-									text-anchor="middle"
-									fill="#D7EEF0"
-									font-size="14"
-									font-weight="700"
-								>
-									Servicios de Roblox: DataStoreService · MarketplaceService ·
-									AnalyticsService
+								<rect x="40" y="640" width="1040" height="56" rx="16" fill="#0F3A50" stroke="#3D7C90" stroke-width="1.5" />
+								<text x="560" y="675" text-anchor="middle" fill="#D7EEF0" font-size="14" font-weight="700">
+									Servicios de Roblox: DataStoreService · MarketplaceService (GetPassOwnershipAsync) · OrderedDataStore · AnalyticsService
 								</text>
-								<path
-									d="M560 652 L560 676"
-									fill="none"
-									stroke="#FFC24B"
-									stroke-width="2.5"
-									stroke-dasharray="7 5"
-									marker-end="url(#arrow-dashed)"
-								/>
+								<path d="M560 640 L560 604" fill="none" stroke="#FFC24B" stroke-width="2.5" marker-end="url(#arrow-solid)" />
 							</svg>
 						</div>
 						<figcaption>
-							Estado al 2026-12-31. Lo sólido ya existe en <code>src/</code>; lo punteado
-							está diseñado para el cambio <code>iap-vertical-1</code> (perfiles, recibos
-							idempotentes, analytics y pesca placeholder). Cuando aterrice ese cambio, la
-							flecha punteada del servidor pasa a ser el cableado real dentro de
-							<code>Bootstrap.server.luau</code>.
+							Estado al 2026-12-31. <code>iap-vertical-1</code> está implementado: pesca con
+							rarezas y kilos, perfiles, skins como Game Pass, leaderboards y analytics. El
+							cableado real vive dentro de <code>Bootstrap.server.luau</code>.
 						</figcaption>
 					</figure>
 
@@ -446,31 +261,37 @@
 							</span>
 						</li>
 						<li>
-							<strong>El dinero vive en el servidor.</strong>
+							<strong>El ownership y los kilos viven en el servidor.</strong>
 							<span>
-								El core de monetización va en <code>ServerStorage</code>, que no se replica
-								al cliente; hay guard anti-replicación en tests.
+								Los perfiles y la lógica de skins van en <code>ServerStorage</code>, que no
+								se replica al cliente; hay guard anti-replicación en tests.
 							</span>
 						</li>
 						<li>
-							<strong>Idempotencia por diseño.</strong>
+							<strong>Titularidad en vivo.</strong>
 							<span>
-								Un mismo <code>PurchaseId</code> acredita Coins una sola vez, aunque el
-								servidor reintente o se caiga.
+								La skin se habilita según <code>GetPassOwnershipAsync</code>; la cache de
+								skins nunca otorga por su cuenta.
 							</span>
 						</li>
 						<li>
-							<strong>Grant por producto, nunca por precio.</strong>
+							<strong>Los kilos son puntaje, no moneda.</strong>
 							<span>
-								El catálogo en Shared solo lleva metadata (SKU → ProductId); el monto en
-								Coins lo decide el servidor.
+								No hay moneda interna: el total de kilos define el ranking y no se gasta ni
+								se compra.
+							</span>
+						</li>
+						<li>
+							<strong>Los cosméticos no dan ventaja.</strong>
+							<span>
+								Las skins solo cambian lo visual; no tocan probabilidad, peso ni ranking.
 							</span>
 						</li>
 						<li>
 							<strong>Observabilidad sin bloquear.</strong>
 							<span>
-								Analytics registra el evento de economía solo tras persistir; si falla, no
-								rompe la compra.
+								Analytics registra el evento solo tras persistir; si falla, no rompe la
+								captura.
 							</span>
 						</li>
 					</ul>
@@ -489,25 +310,30 @@
 								<tr>
 									<td><strong>Shared</strong></td>
 									<td>
-										Configuración y metadata replicada a ambos lados. Sin lógica sensible.
+										Configuración y catálogo de skins replicados a ambos lados. Sin lógica
+										sensible.
 									</td>
 									<td><code>src/ReplicatedStorage/Shared/</code></td>
 								</tr>
 								<tr>
 									<td><strong>Core de dominio</strong></td>
 									<td>
-										Reglas puras de perfiles, recibos, analytics y pesca. Testeable en
-										Lune.
+										Reglas puras de pesca, perfiles, skins, leaderboards y analytics.
+										Testeable en Lune.
 									</td>
-									<td><code>ServerStorage/*/Core/</code> (planificado)</td>
+									<td>
+										<code>ServerStorage/{Fishing,Passes,Profiles,Leaderboards,Analytics}/Core/</code>
+									</td>
 								</tr>
 								<tr>
 									<td><strong>Adapters</strong></td>
 									<td>
-										Implementan los puertos contra DataStore, MarketplaceService y
-										AnalyticsService.
+										Implementan los puertos contra DataStore, MarketplaceService,
+										OrderedDataStore y AnalyticsService.
 									</td>
-									<td><code>ServerStorage/*/Adapters/</code> (planificado)</td>
+									<td>
+										<code>ServerStorage/{Passes,Profiles,Leaderboards,Analytics}/Adapters/</code>
+									</td>
 								</tr>
 								<tr>
 									<td><strong>Composition roots</strong></td>
@@ -515,9 +341,9 @@
 									<td><code>Bootstrap.server.luau</code> · <code>Bootstrap.client.luau</code></td>
 								</tr>
 								<tr>
-									<td><strong>Tests y guardas</strong></td>
-									<td>Specs de dominio, pureza de Shared y anti-replicación de dinero.</td>
-									<td><code>tests/specs/</code> · <code>tests/run.luau</code></td>
+									<td><strong>Tests, fakes y guardas</strong></td>
+									<td>Specs de dominio, fakes por puerto, pureza de Shared y anti-replicación.</td>
+									<td><code>tests/specs/</code> · <code>tests/fakes/</code> · <code>tests/run.luau</code></td>
 								</tr>
 							</tbody>
 						</table>
@@ -556,8 +382,9 @@
 								<tr>
 									<td><strong>Sitio del proyecto</strong></td>
 									<td>
-										Página para inversores con zona de pesca interactiva y esta bitácora
-										técnica; despliegue automático con GitHub Actions.
+										Página para inversores con zona de pesca interactiva, diseño (GDD),
+										economía y esta bitácora técnica; despliegue automático con GitHub
+										Actions.
 									</td>
 									<td><span class="pill pill--done">Listo</span></td>
 									<td><code>site/</code> · <code>.github/workflows/pages.yml</code></td>
@@ -566,56 +393,67 @@
 									<td><strong>Perfiles de jugador</strong></td>
 									<td>
 										Schema v1 con carga fallida ≠ jugador nuevo, escritura atómica con
-										<code>UpdateAsync</code>, flush por delta y guardado en
-										<code>PlayerRemoving</code> / <code>BindToClose</code>.
+										<code>UpdateAsync</code> transform-only, flush por delta y reintento de
+										carga con backoff.
 									</td>
-									<td><span class="pill pill--next">Próximo</span></td>
-									<td><code>player-profiles</code> · <code>iap-vertical-1</code></td>
+									<td><span class="pill pill--done">Listo</span></td>
+									<td><code>profiles</code> · <code>iap-vertical-1</code></td>
 								</tr>
 								<tr>
-									<td><strong>Recibos IAP (Coins)</strong></td>
+									<td><strong>Pesca</strong></td>
 									<td>
-										<code>ProcessReceipt</code> idempotente por <code>PurchaseId</code>;
-										catálogo de tres packs (100 / 550 / 1 200 Coins); producto desconocido
-										devuelve <code>NotProcessedYet</code> con warn deduplicado.
+										<code>FishingRules</code> puras (picada → rareza normal/raro/épico →
+										peso en kg, RNG inyectado) más <code>FishingFlow</code> de orquestación
+										con puertos.
 									</td>
-									<td><span class="pill pill--next">Próximo</span></td>
-									<td><code>iap-receipts</code> · <code>iap-vertical-1</code></td>
+									<td><span class="pill pill--done">Listo</span></td>
+									<td><code>fishing</code> · <code>iap-vertical-1</code></td>
 								</tr>
 								<tr>
-									<td><strong>Analytics IAP</strong></td>
+									<td><strong>Skins (Game Pass)</strong></td>
 									<td>
-										Evento de economía con moneda <code>Coins</code> solo cuando el grant
-										quedó persistido; si falla el sink, la compra no se rompe.
+										Skin cosmética permanente por pez; titularidad en vivo con
+										<code>GetPassOwnershipAsync</code>; el trial da acceso temporal y no se
+										persiste. Los <code>passId</code> son placeholders hasta crear los
+										pases reales.
 									</td>
-									<td><span class="pill pill--next">Próximo</span></td>
-									<td><code>iap-analytics</code> · <code>iap-vertical-1</code></td>
+									<td><span class="pill pill--done">Listo</span></td>
+									<td><code>passes</code> · <code>iap-vertical-1</code></td>
 								</tr>
 								<tr>
-									<td><strong>Pesca (v1)</strong></td>
+									<td><strong>Leaderboards por kilos</strong></td>
 									<td>
-										<code>FishingRules</code> puras y <code>FishingService</code> que
-										acredita Coins como placeholder de la pesca. Sin UI ni remotes en esta
-										primera vertical.
+										Local (en memoria del server) y global (<code>OrderedDataStore</code>
+										en centi-kg, batched por flush).
 									</td>
-									<td><span class="pill pill--design">En diseño</span></td>
-									<td><code>fishing-rewards</code> · <code>iap-vertical-1</code></td>
+									<td><span class="pill pill--done">Listo</span></td>
+									<td><code>leaderboards</code> · <code>iap-vertical-1</code></td>
+								</tr>
+								<tr>
+									<td><strong>Analytics</strong></td>
+									<td>
+										Eventos custom <code>fish_caught</code> y <code>pass_purchased</code>,
+										sink fail-safe que no rompe el gameplay. El envío real es V3
+										(publicado).
+									</td>
+									<td><span class="pill pill--done">Listo</span></td>
+									<td><code>analytics</code> · <code>iap-vertical-1</code></td>
 								</tr>
 								<tr>
 									<td><strong>Docs del equipo</strong></td>
 									<td>
 										GDD de una página, diseño de economía y criterios de validación,
-										versionados en git para compartir con el equipo.
+										versionados en git y publicados en el sitio.
 									</td>
-									<td><span class="pill pill--next">Próximo</span></td>
-									<td><code>docs/GDD.md</code> · <code>docs/economy.md</code> · <code>docs/validation.md</code></td>
+									<td><span class="pill pill--done">Listo</span></td>
+									<td><code>docs/</code> · <code>gdd.html</code> · <code>economy.html</code></td>
 								</tr>
 								<tr>
-									<td><strong>Gameplay completo y más</strong></td>
+									<td><strong>UI de pesca y monetización (v2)</strong></td>
 									<td>
-										Pesca con UI y remotes, rarezas, passes, suscripciones, PolicyService,
-										cajas y cebos. Se evalúa después de validar la vertical de
-										monetización.
+										Interfaz y remotes de pesca, cebos pagos con <code>ProcessReceipt</code>,
+										<code>PolicyService</code>, odds y suscripciones. Se evalúa después de
+										esta vertical.
 									</td>
 									<td><span class="pill pill--future">Futuro</span></td>
 									<td>Fuera de alcance de <code>iap-vertical-1</code></td>
@@ -679,26 +517,36 @@
 							<pre><code>rokit install
 rojo serve
 rojo build -o build/JuegoDePesca.rbxlx
-lune run tests/run.luau      # 4 passed, 0 failed
+lune run tests/run.luau      # 165 passed, 0 failed
 selene src tests             # 0 errors, 0 warnings
 stylua --check src tests</code></pre>
 						</figure>
 					</div>
 
-					<h3>Qué cubren los tests hoy</h3>
+					<h3>Qué cubren los tests (165 specs en Lune)</h3>
 					<ul class="principles">
 						<li>
-							<strong><code>foundation.spec.luau</code></strong>
+							<strong>Core puro con fakes.</strong>
 							<span>
-								<code>GameConfig</code> expone nombre y versión no vacíos y está congelada
-								con <code>table.freeze</code>.
+								Specs de <code>FishingRules</code>, <code>ProfileSchema</code>,
+								<code>ProfilePolicy</code>, <code>PassLookup</code>,
+								<code>LeaderboardAggregate</code> y <code>AnalyticsPlan</code> con RNG y
+								puertos fake.
 							</span>
 						</li>
 						<li>
-							<strong><code>shared_purity.spec.luau</code></strong>
+							<strong>Adapters con fakes.</strong>
 							<span>
-								Ningún módulo de <code>Shared</code> usa APIs de Roblox, reloj,
-								aleatoriedad global ni <code>Instance</code>.
+								<code>DataStoreProfileStore</code>, <code>GamePassClient</code>,
+								<code>OrderedDataStoreLeaderboard</code> y el sink de analytics contra
+								fakes (<code>FakeDataStore</code>, <code>FakePassClient</code>…).
+							</span>
+						</li>
+						<li>
+							<strong>Guardas.</strong>
+							<span>
+								Pureza multi-root (Shared + todos los Core) y anti-replicación de lógica de
+								dinero en <code>ReplicatedStorage</code>.
 							</span>
 						</li>
 					</ul>
@@ -717,26 +565,36 @@ stylua --check src tests</code></pre>
 						<figcaption>Árbol actual + planificado</figcaption>
 						<pre><code>src/
   ReplicatedStorage/Shared/
-    GameConfig.luau                          # implementado
-    Monetization/ProductCatalog.luau         # planificado
+    GameConfig.luau                          # config congelada
+    Passes/SkinCatalog.luau                  # metadata de skins (congelada)
   ServerScriptService/
     Bootstrap.server.luau                    # composition root del servidor
   StarterPlayer/StarterPlayerScripts/
     Bootstrap.client.luau                    # composition root del cliente
-  ServerStorage/                             # planificado · no se replica
-    Monetization/
-      Core/       ProfilePolicy · ReceiptFlow · AnalyticsPlan
-      Adapters/   ProfileStore · ReceiptAdapter · AnalyticsSink
-    Fishing/
-      Core/FishingRules.luau
-      FishingService.luau
+  ServerStorage/                             # no se replica
+    Fishing/Core/
+      FishingRules.luau · FishingFlow.luau
+    Passes/
+      Core/PassLookup.luau
+      Adapters/GamePassClient.luau
+    Profiles/
+      Core/ProfileSchema.luau · ProfilePolicy.luau
+      Adapters/DataStoreProfileStore.luau
+    Leaderboards/
+      Core/LeaderboardAggregate.luau
+      Adapters/MemoryLeaderboard.luau
+      Adapters/OrderedDataStoreLeaderboard.luau
+    Analytics/
+      Core/AnalyticsPlan.luau
+      Adapters/AnalyticsEventSink.luau
 tests/
   run.luau · lib/harness.luau
-  specs/foundation.spec.luau · specs/shared_purity.spec.luau
-docs/                                        # planificado
-  GDD.md · economy.md · validation.md
+  fakes/ · specs/                            # 165 tests en verde
+docs/                                        # versionado y publicado
+  README.md · GDD.md · economy.md · validation.md
 site/
-  index.html · styles.css · main.js          # sitio para inversores
+  index.html · styles.css · main.js          # landing + demo
+  gdd.html · economy.html                    # diseño y economía
   tech.html · tech.css                       # esta bitácora
   assets/
 .github/workflows/pages.yml                  # despliegue de GitHub Pages
