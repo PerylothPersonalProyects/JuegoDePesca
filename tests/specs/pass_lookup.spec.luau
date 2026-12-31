@@ -7,11 +7,11 @@ local function run(harness: Harness.Module): Harness.Results
 	local t, results = harness.new()
 
 	t.describe("PassLookup.isPermanent / isTemporary", function()
-		t.it("permanente = Owned (aunque traiga EndTime)", function()
-			t.expect(PassLookup.isPermanent({ Owned = true, Active = true })).toBe(true)
-			t.expect(PassLookup.isTemporary({ Owned = true, Active = true })).toBe(false)
-			t.expect(PassLookup.isPermanent({ Owned = true, Active = true, EndTime = 1700000000 }))
+		t.it("permanente: Owned + Active + sin EndTime", function()
+			t.expect(PassLookup.isPermanent({ Owned = true, Active = true, EndTime = nil }))
 				.toBe(true)
+			t.expect(PassLookup.isTemporary({ Owned = true, Active = true, EndTime = nil }))
+				.toBe(false)
 		end)
 
 		t.it("trial activo con EndTime futuro es acceso temporal", function()
@@ -26,10 +26,19 @@ local function run(harness: Harness.Module): Harness.Results
 			t.expect(PassLookup.isTemporary(freeTrial)).toBe(true)
 		end)
 
-		t.it("trial expirado (Active false) o revocado no habilita", function()
-			local expired = { Owned = false, Active = false, EndTime = 1700000000 }
-			t.expect(PassLookup.isPermanent(expired)).toBe(false)
-			t.expect(PassLookup.isTemporary(expired)).toBe(false)
+		t.it("inactivo/vencido (Owned con Active=false) queda denegado", function()
+			local inactive = { Owned = true, Active = false, EndTime = nil }
+			t.expect(PassLookup.isPermanent(inactive)).toBe(false)
+			t.expect(PassLookup.isTemporary(inactive)).toBe(false)
+		end)
+
+		t.it("con EndTime no es permanente (aunque Owned y Active sean true)", function()
+			local withEnd = { Owned = true, Active = true, EndTime = 1700000000 }
+			t.expect(PassLookup.isPermanent(withEnd)).toBe(false)
+			t.expect(PassLookup.isTemporary(withEnd)).toBe(false)
+		end)
+
+		t.it("ninguno: sin Owned ni Active queda denegado; ausente también", function()
 			local revoked = { Owned = false, Active = false }
 			t.expect(PassLookup.isPermanent(revoked)).toBe(false)
 			t.expect(PassLookup.isTemporary(revoked)).toBe(false)

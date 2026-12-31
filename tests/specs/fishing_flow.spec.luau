@@ -366,6 +366,26 @@ local function run(harness: Harness.Module): Harness.Results
 			t.expect(h.analytics.countByName("pass_purchased")).toBe(0)
 		end)
 
+		t.it("pase inactivo (Owned=true pero Active=false) no habilita ni cachea", function()
+			local h = newHarness()
+			local session = h.flow.join({ UserId = 27, Name = "Paz" })
+			h.passClient.setOwnership(27, SKIN_NORMAL.passId, {
+				Owned = true,
+				Active = false,
+				EndTime = nil,
+			})
+			local result = h.flow.finishPrompt(session, SKIN_NORMAL.passId, true)
+			t.expect(result.enabled).toBe(false)
+			t.expect(result.permanent).toBe(false)
+			t.expect(result.temporary).toBe(false)
+			t.expect(session.profile.ownedSkins[SKIN_NORMAL.id]).toBe(nil)
+			t.expect(h.analytics.countByName("pass_purchased")).toBe(0)
+			h.setRng({ 0.9, 0.1, 0.5 })
+			local cast = h.flow.castLine(session)
+			t.expect(cast.caught).toBe(true)
+			t.expect(cast.skinId).toBe(nil)
+		end)
+
 		t.it("ownership preexistente al join no emite pass_purchased", function()
 			local h = newHarness()
 			h.passClient.setOwnership(24, SKIN_EPIC.passId, PERMANENT)

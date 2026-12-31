@@ -2,11 +2,11 @@
 -- Decisión pura de acceso a skins a partir del ownership EN VIVO por pase.
 -- Módulo PURO: sin APIs de Roblox, sin reloj ni RNG.
 --
--- Reglas (sin reloj: `Active` ya refleja el estado actual del trial en Roblox):
---   permanente = Owned == true
---   temporal   = Owned == false y Active == true (trial activo, aunque tenga EndTime futuro)
---   denegado   = ausente o Active == false (revocado o sin acceso)
--- `EndTime` se ignora a propósito: un trial real llega con EndTime futuro y Active=true.
+-- Reglas (sin reloj; `Owned`/`Active`/`EndTime` vienen del dict de ownership de Roblox):
+--   permanente = Owned == true y Active == true y EndTime == nil
+--   temporal   = Owned ~= true y Active == true (trial activo, aunque traiga EndTime futuro)
+--   denegado   = todo lo demás (Active == false, pase inactivo/vencido, ausente)
+-- `EndTime` solo distingue permanente (nil) de trial (no nil); nunca se compara con "ahora".
 -- Ninguno de estos resultados se persiste como beneficio: `ownedSkins` es solo cache de lo permanente.
 
 export type Ownership = {
@@ -32,7 +32,7 @@ function PassLookup.isPermanent(ownership: Ownership?): boolean
 	if ownership == nil then
 		return false
 	end
-	return ownership.Owned == true
+	return ownership.Owned == true and ownership.Active == true and ownership.EndTime == nil
 end
 
 -- ¿El pase da acceso temporal (trial activo) sin ser permanente?
