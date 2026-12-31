@@ -7,32 +7,34 @@ local function run(harness: Harness.Module): Harness.Results
 	local t, results = harness.new()
 
 	t.describe("PassLookup.isPermanent / isTemporary", function()
-		t.it("permanente solo con Owned, Active y sin EndTime", function()
+		t.it("permanente = Owned (aunque traiga EndTime)", function()
 			t.expect(PassLookup.isPermanent({ Owned = true, Active = true })).toBe(true)
 			t.expect(PassLookup.isTemporary({ Owned = true, Active = true })).toBe(false)
+			t.expect(PassLookup.isPermanent({ Owned = true, Active = true, EndTime = 1700000000 }))
+				.toBe(true)
 		end)
 
-		t.it("trial con EndTime no habilita en ninguna categoría", function()
-			local trial = { Owned = true, Active = true, EndTime = 1700000000 }
+		t.it("trial activo con EndTime futuro es acceso temporal", function()
+			local trial = { Owned = false, Active = true, EndTime = 1700000000 }
 			t.expect(PassLookup.isPermanent(trial)).toBe(false)
-			t.expect(PassLookup.isTemporary(trial)).toBe(false)
+			t.expect(PassLookup.isTemporary(trial)).toBe(true)
 		end)
 
-		t.it("free trial (Active sin Owned) es acceso temporal", function()
+		t.it("free trial sin EndTime también es acceso temporal", function()
 			local freeTrial = { Owned = false, Active = true }
 			t.expect(PassLookup.isPermanent(freeTrial)).toBe(false)
 			t.expect(PassLookup.isTemporary(freeTrial)).toBe(true)
 		end)
 
-		t.it("revocado o ausente no habilita", function()
+		t.it("trial expirado (Active false) o revocado no habilita", function()
+			local expired = { Owned = false, Active = false, EndTime = 1700000000 }
+			t.expect(PassLookup.isPermanent(expired)).toBe(false)
+			t.expect(PassLookup.isTemporary(expired)).toBe(false)
 			local revoked = { Owned = false, Active = false }
 			t.expect(PassLookup.isPermanent(revoked)).toBe(false)
 			t.expect(PassLookup.isTemporary(revoked)).toBe(false)
 			t.expect(PassLookup.isPermanent(nil)).toBe(false)
 			t.expect(PassLookup.isTemporary(nil)).toBe(false)
-			local inactive = { Owned = true, Active = false }
-			t.expect(PassLookup.isPermanent(inactive)).toBe(false)
-			t.expect(PassLookup.isTemporary(inactive)).toBe(false)
 		end)
 	end)
 

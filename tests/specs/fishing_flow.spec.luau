@@ -332,16 +332,36 @@ local function run(harness: Harness.Module): Harness.Results
 			t.expect(h.analytics.countByName("pass_purchased")).toBe(0)
 		end)
 
-		t.it("trial con EndTime no habilita", function()
+		t.it(
+			"trial con EndTime futuro da acceso temporal runtime sin persistir ni emitir",
+			function()
+				local h = newHarness()
+				local session = h.flow.join({ UserId = 23, Name = "Luz" })
+				h.passClient.setOwnership(23, SKIN_NORMAL.passId, {
+					Owned = false,
+					Active = true,
+					EndTime = 1700000000,
+				})
+				local result = h.flow.finishPrompt(session, SKIN_NORMAL.passId, true)
+				t.expect(result.enabled).toBe(true)
+				t.expect(result.temporary).toBe(true)
+				t.expect(result.permanent).toBe(false)
+				t.expect(session.profile.ownedSkins[SKIN_NORMAL.id]).toBe(nil)
+				t.expect(h.analytics.countByName("pass_purchased")).toBe(0)
+			end
+		)
+
+		t.it("trial expirado (Active=false) no habilita ni cachea", function()
 			local h = newHarness()
-			local session = h.flow.join({ UserId = 23, Name = "Luz" })
-			h.passClient.setOwnership(23, SKIN_NORMAL.passId, {
-				Owned = true,
-				Active = true,
+			local session = h.flow.join({ UserId = 26, Name = "Oli" })
+			h.passClient.setOwnership(26, SKIN_NORMAL.passId, {
+				Owned = false,
+				Active = false,
 				EndTime = 1700000000,
 			})
 			local result = h.flow.finishPrompt(session, SKIN_NORMAL.passId, true)
 			t.expect(result.enabled).toBe(false)
+			t.expect(result.reason).toBe("not_owned")
 			t.expect(session.profile.ownedSkins[SKIN_NORMAL.id]).toBe(nil)
 			t.expect(h.analytics.countByName("pass_purchased")).toBe(0)
 		end)

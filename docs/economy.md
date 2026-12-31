@@ -18,9 +18,9 @@ Resumen rápido: **los kilos son puntaje, no moneda**.
 ## Verdad de ownership: en vivo
 
 - La titularidad se resuelve **en vivo** con `GetPassOwnershipAsync`; no se usa `UserOwnsGamePassAsync` ni el flag `wasPurchased` del prompt como verdad.
-- Se considera **permanente** solo si `Owned == true` y `Active == true` y no hay `EndTime`.
-- **Trial** (free trial, `Active` sin `Owned`, o con `EndTime`) solo da acceso temporal en runtime: no habilita como permanente.
-- **Revocación**: si el ownership en vivo pasa a `Owned == false`, la skin deja de habilitarse en la próxima consulta.
+- Se considera **permanente** si `Owned == true` (la posesión del Game Pass manda; `EndTime` no aplica).
+- **Trial** (`Owned == false` y `Active == true`, típicamente con un `EndTime` futuro) solo da acceso temporal en runtime: se aplica la skin al capturar, pero no se persiste en `ownedSkins` ni emite `pass_purchased`.
+- **Revocación o trial vencido**: si el ownership en vivo queda con `Active == false`, la skin deja de habilitarse en la próxima consulta.
 - Un error de la API de ownership se trata como denegado (se niega el acceso).
 
 ## `ownedSkins` es solo cache

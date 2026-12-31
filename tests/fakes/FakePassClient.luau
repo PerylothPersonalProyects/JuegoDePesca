@@ -22,6 +22,14 @@ export type FakeClient = {
 	getPrompts: () -> { { userId: number, passId: number } },
 }
 
+local function assertPlayer(player: any, method: string): ()
+	local isPlayer = type(player) == "userdata"
+		or (type(player) == "table" and type(player.UserId) == "number")
+	if not isPlayer then
+		error(string.format("%s exige un Player como primer argumento (con UserId)", method), 0)
+	end
+end
+
 local function copyOwnership(ownership: Ownership?): Ownership?
 	if ownership == nil then
 		return nil
@@ -41,6 +49,8 @@ function FakePassClient.new(): FakeClient
 	local prompts: { { userId: number, passId: number } } = {}
 
 	local function ownership(player: any, passId: number): Ownership?
+		-- Igual que la API real: el primer argumento es el objeto Player (no un UserId).
+		assertPlayer(player, "FakePassClient.ownership")
 		ownershipCalls += 1
 		if fail then
 			return nil
@@ -53,6 +63,7 @@ function FakePassClient.new(): FakeClient
 	end
 
 	local function promptPurchase(player: any, passId: number): boolean
+		assertPlayer(player, "FakePassClient.promptPurchase")
 		table.insert(prompts, { userId = player.UserId, passId = passId })
 		return promptResult
 	end

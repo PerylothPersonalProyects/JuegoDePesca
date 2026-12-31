@@ -28,7 +28,8 @@ local function run(harness: Harness.Module): Harness.Results
 			end
 		end)
 
-		t.it("está congelado (array, entradas y mapas)", function()
+		t.it("está congelado (módulo, array, entradas y mapas)", function()
+			t.expect(table.isfrozen(SkinCatalog)).toBe(true)
 			t.expect(table.isfrozen(SkinCatalog.skins)).toBe(true)
 			t.expect(table.isfrozen(SkinCatalog.byId)).toBe(true)
 			t.expect(table.isfrozen(SkinCatalog.byPassId)).toBe(true)

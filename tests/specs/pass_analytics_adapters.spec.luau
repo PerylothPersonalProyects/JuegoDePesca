@@ -7,13 +7,23 @@ local AnalyticsEventSink = require("../../src/ServerStorage/Analytics/Adapters/A
 local SkinCatalog = require("../../src/ReplicatedStorage/Shared/Passes/SkinCatalog")
 
 local function fakeMarketplace()
+	-- Igual que la API real: GetPassOwnershipAsync(user: Player, passId) exige el objeto Player.
+	local function userIdOf(user: any): number
+		local isPlayer = type(user) == "userdata"
+			or (type(user) == "table" and type(user.UserId) == "number")
+		if not isPlayer then
+			error("GetPassOwnershipAsync espera un Player como primer argumento", 0)
+		end
+		return user.UserId
+	end
 	local state: any = {
 		calls = {},
 		ownership = {},
 		ownershipError = nil,
 		promptError = nil,
 	}
-	function state:GetPassOwnershipAsync(userId: number, passId: number): any
+	function state:GetPassOwnershipAsync(user: any, passId: number): any
+		local userId = userIdOf(user)
 		table.insert(self.calls, { userId = userId, passId = passId })
 		if self.ownershipError ~= nil then
 			error(self.ownershipError, 0)
@@ -74,6 +84,24 @@ local function run(harness: Harness.Module): Harness.Results
 			t.expect(ownership ~= nil).toBe(true)
 			t.expect(ownership.Owned).toBe(false)
 			t.expect(#marketplace.calls).toBe(1)
+		end)
+
+		t.it("pasa el objeto Player (no el UserId) a GetPassOwnershipAsync", function()
+			local marketplace = fakeMarketplace()
+			local player = { UserId = 9 }
+			local client = GamePassClient.new({ marketplaceService = marketplace })
+			-- Con el bug viejo (number) el fake falla y el cliente deniega.
+			local wrongKind: any = 9
+			t.expect(client.ownership(wrongKind, 9000003)).toBe(nil)
+			local directOk = pcall(function()
+				return marketplace:GetPassOwnershipAsync(9, 9000003)
+			end)
+			t.expect(directOk).toBe(false)
+			-- Con el Player real llega el UserId correcto al borde.
+			marketplace.ownership[9] = { [9000003] = { Owned = true, Active = true } }
+			local ownership = client.ownership(player, 9000003)
+			t.expect(ownership).toEqual({ Owned = true, Active = true })
+			t.expect(marketplace.calls[#marketplace.calls].userId).toBe(9)
 		end)
 	end)
 
@@ -142,6 +170,22 @@ local function run(harness: Harness.Module): Harness.Results
 			client.setFail(true)
 			t.expect(client.ownership(player, skin.passId)).toBe(nil)
 		end)
+
+		t.it(
+			"FakePassClient exige un Player como primer argumento (falla con un UserId)",
+			function()
+				local client = FakePassClient.new()
+				local skin = SkinCatalog.skins[1]
+				local okOwnership = pcall(function()
+					return client.ownership(7 :: any, skin.passId)
+				end)
+				t.expect(okOwnership).toBe(false)
+				local okPrompt = pcall(function()
+					return client.promptPurchase(7 :: any, skin.passId)
+				end)
+				t.expect(okPrompt).toBe(false)
+			end
+		)
 
 		t.it("RecordingAnalytics registra y puede simular falla", function()
 			local analytics = RecordingAnalytics.new()

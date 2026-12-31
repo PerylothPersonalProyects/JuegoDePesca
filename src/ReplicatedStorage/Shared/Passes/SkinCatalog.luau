@@ -98,4 +98,6 @@ function SkinCatalog.validate(skins: { Skin }?): (boolean, string?)
 	return true, nil
 end
 
+table.freeze(SkinCatalog)
+
 return SkinCatalog

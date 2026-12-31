@@ -31,9 +31,10 @@ function GamePassClient.new(deps: GamePassClientDeps): GamePassClient
 	local marketplaceService = deps.marketplaceService
 
 	-- Consulta ownership en vivo. Error de red/API => nil (deny).
+	-- La API real recibe el objeto Player como primer argumento: GetPassOwnershipAsync(user, passId).
 	local function ownership(player: PlayerLike, passId: number): Ownership?
 		local ok, result = pcall(function()
-			return marketplaceService:GetPassOwnershipAsync(player.UserId, passId)
+			return marketplaceService:GetPassOwnershipAsync(player, passId)
 		end)
 		if not ok or type(result) ~= "table" then
 			return nil

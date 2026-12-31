@@ -2,10 +2,11 @@
 -- Decisión pura de acceso a skins a partir del ownership EN VIVO por pase.
 -- Módulo PURO: sin APIs de Roblox, sin reloj ni RNG.
 --
--- Reglas:
---   permanente = Owned == true y Active == true y sin EndTime
---   temporal   = Active == true y Owned ~= true y sin EndTime (free trial, acceso runtime)
---   trial con EndTime, revocado o ausente => sin habilitación
+-- Reglas (sin reloj: `Active` ya refleja el estado actual del trial en Roblox):
+--   permanente = Owned == true
+--   temporal   = Owned == false y Active == true (trial activo, aunque tenga EndTime futuro)
+--   denegado   = ausente o Active == false (revocado o sin acceso)
+-- `EndTime` se ignora a propósito: un trial real llega con EndTime futuro y Active=true.
 -- Ninguno de estos resultados se persiste como beneficio: `ownedSkins` es solo cache de lo permanente.
 
 export type Ownership = {
@@ -31,15 +32,15 @@ function PassLookup.isPermanent(ownership: Ownership?): boolean
 	if ownership == nil then
 		return false
 	end
-	return ownership.Owned == true and ownership.Active == true and ownership.EndTime == nil
+	return ownership.Owned == true
 end
 
--- ¿El pase da acceso temporal (free trial) sin ser permanente?
+-- ¿El pase da acceso temporal (trial activo) sin ser permanente?
 function PassLookup.isTemporary(ownership: Ownership?): boolean
 	if ownership == nil then
 		return false
 	end
-	return ownership.Owned ~= true and ownership.Active == true and ownership.EndTime == nil
+	return ownership.Owned ~= true and ownership.Active == true
 end
 
 -- Clasifica las skins del catálogo según el ownership por passId (clave string de passId).
