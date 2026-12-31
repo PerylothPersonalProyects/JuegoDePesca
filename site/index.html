@@ -13,7 +13,7 @@
 		<meta property="og:title" content="Pesca Divertida — Juego de pesca para Roblox" />
 		<meta
 			property="og:description"
-			content="Un juego de pesca para Roblox en desarrollo. Mirá por dónde va la hoja de ruta y el código."
+			content="Un juego de pesca para Roblox en desarrollo. Una probadita del juego y su hoja de ruta."
 		/>
 		<meta property="og:url" content="https://perylothpersonalproyects.github.io/JuegoDePesca/" />
 		<meta property="og:locale" content="es_ES" />
@@ -30,7 +30,7 @@
 				<p class="status">
 					<span class="status__dot" aria-hidden="true"></span>
 					<span>En desarrollo</span>
-					<span class="status__version">v0.1.0</span>
+					<span class="status__version">para Roblox</span>
 				</p>
 
 				<h1 class="hero__title">
@@ -44,20 +44,13 @@
 				</p>
 
 				<div class="hero__actions">
-					<a
-						class="btn btn--primary"
-						href="https://github.com/PerylothPersonalProyects/JuegoDePesca"
-						target="_blank"
-						rel="noopener noreferrer"
-					>
-						Ver el repositorio
-					</a>
-					<button class="btn btn--cast" id="cast-button" type="button" hidden>
+					<button class="btn btn--primary cast-button" data-catch="hero" type="button" hidden>
 						Lanzar la caña
 					</button>
+					<a class="btn btn--cast" href="#inmersion">Mirá la hoja de ruta</a>
 				</div>
 
-				<p class="catch" id="catch" role="status" aria-live="polite" hidden></p>
+				<p class="catch" id="catch-hero" role="status" aria-live="polite" hidden></p>
 			</div>
 
 			<div class="hero__sea">
@@ -135,19 +128,85 @@
 								<dd>Roblox</dd>
 							</div>
 							<div>
-								<dt>Versión</dt>
-								<dd>0.1.0</dd>
+								<dt>Género</dt>
+								<dd>Pesca casual</dd>
 							</div>
 							<div>
 								<dt>Estado</dt>
 								<dd>En desarrollo</dd>
 							</div>
 							<div>
-								<dt>Código</dt>
-								<dd>Luau + Rojo</dd>
+								<dt>Moneda</dt>
+								<dd>Coins</dd>
 							</div>
 						</dl>
 					</aside>
+				</div>
+			</section>
+
+			<section class="section section--features" aria-labelledby="cocina-titulo">
+				<div class="wrap">
+					<h2 id="cocina-titulo">Lo que estamos cocinando</h2>
+					<p class="section__lead">
+						Cuatro piezas para que la pesca sea completa. Algunas ya están en el agua; otras
+						están por caer.
+					</p>
+
+					<div class="clothesline">
+						<article class="hang-tag">
+							<h3>Pesca con sorpresa</h3>
+							<span class="chip chip--design">En diseño</span>
+							<p>
+								Lanzás la caña, esperás el pique y descubrís qué se enganchó. Cada captura
+								puede ser común… o una linda sorpresa.
+							</p>
+						</article>
+						<article class="hang-tag">
+							<h3>Coins en el balde</h3>
+							<span class="chip chip--next">Próximo</span>
+							<p>
+								Cada captura suma Coins, la moneda del juego. Se gana pescando y sirve para
+								crecer como pescador.
+							</p>
+						</article>
+						<article class="hang-tag">
+							<h3>Packs para ir más rápido</h3>
+							<span class="chip chip--next">Próximo</span>
+							<p>
+								Tres packs de Coins para quien quiere arrancar con el pie derecho. Se
+								acreditan al instante, sin vueltas.
+							</p>
+						</article>
+						<article class="hang-tag">
+							<h3>Tu progreso te acompaña</h3>
+							<span class="chip chip--next">Próximo</span>
+							<p>
+								Tu perfil de pescador queda guardado: volvés cuando quieras y tus Coins siguen
+								ahí.
+							</p>
+						</article>
+					</div>
+				</div>
+			</section>
+
+			<section class="section section--fishing" id="zona-de-pesca" aria-labelledby="pesca-titulo">
+				<div class="wrap fishing">
+					<div class="fishing__copy">
+						<h2 id="pesca-titulo">Zona de pesca</h2>
+						<p class="section__lead">
+							Probá la caña y llená el balde: hay ocho cosas esperando del otro lado del agua
+							(una es bastante especial).
+						</p>
+						<div class="fishing__actions">
+							<button class="btn btn--primary cast-button" data-catch="bucket" type="button" hidden>
+								Lanzar la caña
+							</button>
+							<p class="bucket__count" id="bucket-count">Tu balde: 0 de 8</p>
+						</div>
+						<p class="catch" id="catch-bucket" role="status" aria-live="polite" hidden></p>
+					</div>
+
+					<ol class="bucket" id="bucket" aria-label="Tu balde de capturas"></ol>
 				</div>
 			</section>
 
@@ -163,11 +222,12 @@
 							<span class="dive__depth">0 m</span>
 							<div class="dive__body">
 								<h3>
-									Base del proyecto
+									Cimientos listos
 									<span class="chip chip--done">Listo</span>
 								</h3>
 								<p>
-									Repositorio, Rojo, toolchain y tests que corren sin abrir Roblox Studio.
+									La estructura del juego ya está armada y lista para crecer: identidad,
+									base sólida y un rumbo claro.
 								</p>
 							</div>
 						</li>
@@ -179,8 +239,8 @@
 									<span class="chip chip--next">Próximo</span>
 								</h3>
 								<p>
-									Perfiles de jugador, Coins y compras que acreditan una sola vez, aunque el
-									servidor se caiga a mitad de camino.
+									Perfiles de jugador, Coins y compras que acreditan una sola vez, aunque
+									algo se caiga a mitad de camino.
 								</p>
 							</div>
 						</li>
@@ -209,54 +269,6 @@
 					</ol>
 				</div>
 			</section>
-
-			<section class="section section--build" aria-labelledby="construccion-titulo">
-				<div class="wrap build">
-					<div>
-						<h2 id="construccion-titulo">Cómo se construye</h2>
-						<p>
-							El código vive en Luau y se sincroniza con Roblox Studio usando Rojo. Los tests
-							corren en Lune, sin abrir el lugar: si algo se rompe, nos enteramos antes de
-							publicar.
-						</p>
-
-						<ul class="stack-list">
-							<li>
-								<strong>Rojo</strong>
-								<span>sincroniza el proyecto con Roblox Studio</span>
-							</li>
-							<li>
-								<strong>Luau estricto</strong>
-								<span>tipado en cada módulo</span>
-							</li>
-							<li>
-								<strong>Lune</strong>
-								<span>tests offline en cada cambio</span>
-							</li>
-							<li>
-								<strong>Selene + StyLua</strong>
-								<span>lint y formato sin discusión</span>
-							</li>
-							<li>
-								<strong>GitHub Actions</strong>
-								<span>publica este sitio con cada push</span>
-							</li>
-						</ul>
-					</div>
-
-					<figure class="logbook" aria-label="Ejemplo de la bitácora del servidor">
-						<div class="logbook__head">
-							<span class="logbook__dot" aria-hidden="true"></span>
-							<span>bitácora del servidor</span>
-						</div>
-						<pre><code>[JuegoDePesca] servidor iniciado v0.1.0 (place 72675962385638)
-[JuegoDePesca] cliente iniciado v0.1.0</code></pre>
-						<figcaption>
-							Así saludan el servidor y el cliente cuando arranca el lugar.
-						</figcaption>
-					</figure>
-				</div>
-			</section>
 		</main>
 
 		<footer class="footer">
@@ -264,25 +276,15 @@
 				<div>
 					<p class="footer__title">¿Te quedaron ganas de pescar?</p>
 					<p class="footer__text">
-						El código, los tests y la hoja de ruta están en GitHub. Las novedades del juego van a
-						ir apareciendo por acá.
+						Pesca Divertida está tomando forma. Cuando la caña esté lista, el primer anzuelo lo
+						vas a ver acá.
 					</p>
 				</div>
-				<a
-					class="btn btn--primary"
-					href="https://github.com/PerylothPersonalProyects/JuegoDePesca"
-					target="_blank"
-					rel="noopener noreferrer"
-				>
-					Ver el repositorio
-				</a>
+				<a class="btn btn--primary" href="#zona-de-pesca">Ir a la zona de pesca</a>
 			</div>
 			<div class="wrap footer__legal">
-				<p>Pesca Divertida · v0.1.0</p>
-				<p>
-					Hecho por
-					<a href="https://github.com/PerylothPersonalProyects" target="_blank" rel="noopener noreferrer">PerylothPersonalProyects</a>
-				</p>
+				<p>Pesca Divertida · En desarrollo</p>
+				<p>Un proyecto de PerylothPersonalProyects</p>
 			</div>
 		</footer>
 
