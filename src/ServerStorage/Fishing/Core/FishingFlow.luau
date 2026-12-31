@@ -17,7 +17,7 @@ export type PlayerLike = {
 }
 
 export type Session = {
-	player: { UserId: number, Name: string },
+	player: any,
 	userId: number,
 	name: string,
 	profile: any,
@@ -126,9 +126,8 @@ function FishingFlow.new(deps: FishingFlowDeps): FishingFlow
 		if type(player.Name) == "string" and player.Name ~= "" then
 			name = player.Name :: string
 		end
-		local snapshot = { UserId = userId, Name = name }
 		local session: Session = {
-			player = snapshot,
+			player = player,
 			userId = userId,
 			name = name,
 			profile = schema.default(),
@@ -153,7 +152,7 @@ function FishingFlow.new(deps: FishingFlowDeps): FishingFlow
 		-- Snapshot de ownership permanente al entrar (preexistente NO emite pass_purchased)
 		-- y reconciliación inicial de la cache ownedSkins contra el vivo.
 		for _, skin in catalog.skins do
-			local ownership = passClient.ownership(snapshot, skin.passId)
+			local ownership = passClient.ownership(player, skin.passId)
 			local permanent = passLookup.isPermanent(ownership)
 			session.permanentAtJoin[skin.passId] = permanent
 			setOwnedSkin(session, skin.id, permanent)
