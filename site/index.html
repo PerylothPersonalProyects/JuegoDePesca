@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="es">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Pesca Divertida — Juego de pesca para Roblox</title>
+		<meta
+			name="description"
+			content="Pesca Divertida es un juego de pesca para Roblox en desarrollo: lanzás la caña, pescás, juntás Coins y volvés a probar."
+		/>
+		<meta name="theme-color" content="#062B40" />
+		<meta property="og:type" content="website" />
+		<meta property="og:title" content="Pesca Divertida — Juego de pesca para Roblox" />
+		<meta
+			property="og:description"
+			content="Un juego de pesca para Roblox en desarrollo. Mirá por dónde va la hoja de ruta y el código."
+		/>
+		<meta property="og:url" content="https://perylothpersonalproyects.github.io/JuegoDePesca/" />
+		<meta property="og:locale" content="es_ES" />
+		<link rel="icon" href="./assets/img/favicon.svg" type="image/svg+xml" />
+		<link rel="preload" href="./assets/fonts/lilita-one-latin.woff2" as="font" type="font/woff2" crossorigin />
+		<link rel="preload" href="./assets/fonts/nunito-latin-var.woff2" as="font" type="font/woff2" crossorigin />
+		<link rel="stylesheet" href="./styles.css" />
+	</head>
+	<body>
+		<a class="skip" href="#contenido">Saltar al contenido</a>
+
+		<header class="hero" id="inicio">
+			<div class="wrap hero__content">
+				<p class="status">
+					<span class="status__dot" aria-hidden="true"></span>
+					<span>En desarrollo</span>
+					<span class="status__version">v0.1.0</span>
+				</p>
+
+				<h1 class="hero__title">
+					<span class="hero__title-top">Pesca</span>
+					<span class="hero__title-main">Divertida</span>
+				</h1>
+
+				<p class="hero__lead">
+					Un juego de pesca para Roblox, para ir sin apuro: lanzás la caña, pescás y volvés a
+					probar. Todavía estamos armando la caña, pero ya podés ver por dónde va la cosa.
+				</p>
+
+				<div class="hero__actions">
+					<a
+						class="btn btn--primary"
+						href="https://github.com/PerylothPersonalProyects/JuegoDePesca"
+						target="_blank"
+						rel="noopener noreferrer"
+					>
+						Ver el repositorio
+					</a>
+					<button class="btn btn--cast" id="cast-button" type="button" hidden>
+						Lanzar la caña
+					</button>
+				</div>
+
+				<p class="catch" id="catch" role="status" aria-live="polite" hidden></p>
+			</div>
+
+			<div class="hero__sea">
+				<div class="sun" aria-hidden="true"></div>
+
+				<svg
+					class="waves"
+					viewBox="0 0 1440 420"
+					preserveAspectRatio="none"
+					aria-hidden="true"
+					focusable="false"
+				>
+					<defs>
+						<linearGradient id="sea-deep" x1="0" y1="0" x2="0" y2="1">
+							<stop offset="0" stop-color="#0E7C86" />
+							<stop offset="1" stop-color="#062B40" />
+						</linearGradient>
+					</defs>
+					<path
+						class="wave wave--back"
+						d="M-80 222 C 20 196 120 196 220 222 C 320 248 420 248 520 222 C 620 196 720 196 820 222 C 920 248 1020 248 1120 222 C 1220 196 1320 196 1420 222 C 1460 233 1500 236 1540 234 L 1540 420 L -80 420 Z"
+						fill="#25A0A8"
+					/>
+					<path
+						class="wave wave--front"
+						d="M-80 276 C 30 250 140 250 250 276 C 360 302 470 302 580 276 C 690 250 800 250 910 276 C 1020 302 1130 302 1240 276 C 1350 250 1460 250 1540 268 L 1540 420 L -80 420 Z"
+						fill="url(#sea-deep)"
+					/>
+				</svg>
+
+				<span class="ripple ripple--1" aria-hidden="true"></span>
+				<span class="ripple ripple--2" aria-hidden="true"></span>
+
+				<div class="rig" aria-hidden="true">
+					<svg class="bobber" viewBox="0 0 96 140" focusable="false">
+						<rect x="43" y="24" width="10" height="54" rx="5" fill="#F4FBF7" />
+						<circle cx="48" cy="22" r="10" fill="#F4FBF7" />
+						<circle cx="48" cy="94" r="42" fill="#FF5A45" />
+						<path d="M6 94a42 42 0 0 0 84 0Z" fill="#F4FBF7" />
+						<circle
+							cx="48"
+							cy="94"
+							r="42"
+							fill="none"
+							stroke="#062B40"
+							stroke-width="4.5"
+						/>
+					</svg>
+				</div>
+			</div>
+		</header>
+
+		<main id="contenido">
+			<section class="section section--game" aria-labelledby="juego-titulo">
+				<div class="wrap game">
+					<div class="game__copy">
+						<h2 id="juego-titulo">Un rato de pesca en Roblox</h2>
+						<p>
+							Pesca Divertida es un juego de pesca para Roblox: lanzás la caña, pescás, juntás
+							Coins y volvés a intentarlo. Por ahora estamos levantando los cimientos, así que
+							todavía no hay peces esperando el anzuelo.
+						</p>
+						<p>
+							La idea es empezar liviano y hacerlo bien: reglas claras, una economía simple y
+							compras que acreditan exactamente lo que prometen. Sin vueltas.
+						</p>
+					</div>
+
+					<aside class="tag" aria-label="Ficha de captura">
+						<p class="tag__eyebrow">Ficha de captura</p>
+						<h3 class="tag__name">Pesca Divertida</h3>
+						<dl class="tag__list">
+							<div>
+								<dt>Plataforma</dt>
+								<dd>Roblox</dd>
+							</div>
+							<div>
+								<dt>Versión</dt>
+								<dd>0.1.0</dd>
+							</div>
+							<div>
+								<dt>Estado</dt>
+								<dd>En desarrollo</dd>
+							</div>
+							<div>
+								<dt>Código</dt>
+								<dd>Luau + Rojo</dd>
+							</div>
+						</dl>
+					</aside>
+				</div>
+			</section>
+
+			<section class="section section--roadmap" aria-labelledby="ruta-titulo">
+				<div class="wrap">
+					<h2 id="ruta-titulo">La inmersión</h2>
+					<p class="section__lead">
+						La página se sumerge igual que el plan: cuanto más abajo, más lejos en el camino.
+					</p>
+
+					<ol class="dive">
+						<li class="dive__step">
+							<span class="dive__depth">0 m</span>
+							<div class="dive__body">
+								<h3>
+									Base del proyecto
+									<span class="chip chip--done">Listo</span>
+								</h3>
+								<p>
+									Repositorio, Rojo, toolchain y tests que corren sin abrir Roblox Studio.
+								</p>
+							</div>
+						</li>
+						<li class="dive__step">
+							<span class="dive__depth">−200 m</span>
+							<div class="dive__body">
+								<h3>
+									Economía y perfiles
+									<span class="chip chip--next">Próximo</span>
+								</h3>
+								<p>
+									Perfiles de jugador, Coins y compras que acreditan una sola vez, aunque el
+									servidor se caiga a mitad de camino.
+								</p>
+							</div>
+						</li>
+						<li class="dive__step">
+							<span class="dive__depth">−600 m</span>
+							<div class="dive__body">
+								<h3>
+									Pesca jugable
+									<span class="chip chip--design">En diseño</span>
+								</h3>
+								<p>Reglas de pesca, recompensas y la primera versión divertida de verdad.</p>
+							</div>
+						</li>
+						<li class="dive__step">
+							<span class="dive__depth">−1 000 m</span>
+							<div class="dive__body">
+								<h3>
+									Beta en Roblox
+									<span class="chip chip--later">Al final</span>
+								</h3>
+								<p>
+									Publicar el lugar, invitar jugadores y ajustar con lo que pase en el agua.
+								</p>
+							</div>
+						</li>
+					</ol>
+				</div>
+			</section>
+
+			<section class="section section--build" aria-labelledby="construccion-titulo">
+				<div class="wrap build">
+					<div>
+						<h2 id="construccion-titulo">Cómo se construye</h2>
+						<p>
+							El código vive en Luau y se sincroniza con Roblox Studio usando Rojo. Los tests
+							corren en Lune, sin abrir el lugar: si algo se rompe, nos enteramos antes de
+							publicar.
+						</p>
+
+						<ul class="stack-list">
+							<li>
+								<strong>Rojo</strong>
+								<span>sincroniza el proyecto con Roblox Studio</span>
+							</li>
+							<li>
+								<strong>Luau estricto</strong>
+								<span>tipado en cada módulo</span>
+							</li>
+							<li>
+								<strong>Lune</strong>
+								<span>tests offline en cada cambio</span>
+							</li>
+							<li>
+								<strong>Selene + StyLua</strong>
+								<span>lint y formato sin discusión</span>
+							</li>
+							<li>
+								<strong>GitHub Actions</strong>
+								<span>publica este sitio con cada push</span>
+							</li>
+						</ul>
+					</div>
+
+					<figure class="logbook" aria-label="Ejemplo de la bitácora del servidor">
+						<div class="logbook__head">
+							<span class="logbook__dot" aria-hidden="true"></span>
+							<span>bitácora del servidor</span>
+						</div>
+						<pre><code>[JuegoDePesca] servidor iniciado v0.1.0 (place 72675962385638)
+[JuegoDePesca] cliente iniciado v0.1.0</code></pre>
+						<figcaption>
+							Así saludan el servidor y el cliente cuando arranca el lugar.
+						</figcaption>
+					</figure>
+				</div>
+			</section>
+		</main>
+
+		<footer class="footer">
+			<div class="wrap footer__inner">
+				<div>
+					<p class="footer__title">¿Te quedaron ganas de pescar?</p>
+					<p class="footer__text">
+						El código, los tests y la hoja de ruta están en GitHub. Las novedades del juego van a
+						ir apareciendo por acá.
+					</p>
+				</div>
+				<a
+					class="btn btn--primary"
+					href="https://github.com/PerylothPersonalProyects/JuegoDePesca"
+					target="_blank"
+					rel="noopener noreferrer"
+				>
+					Ver el repositorio
+				</a>
+			</div>
+			<div class="wrap footer__legal">
+				<p>Pesca Divertida · v0.1.0</p>
+				<p>
+					Hecho por
+					<a href="https://github.com/PerylothPersonalProyects" target="_blank" rel="noopener noreferrer">PerylothPersonalProyects</a>
+				</p>
+			</div>
+		</footer>
+
+		<script src="./main.js" defer></script>
+	</body>
+</html>
