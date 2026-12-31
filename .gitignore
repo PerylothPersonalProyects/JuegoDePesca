@@ -4,6 +4,7 @@
 *.rbxl
 *.rbxm
 *.rbxmx
+!src/Workspace/GreyboxWorld.rbxmx
 
 # OS / editores
 .DS_Store

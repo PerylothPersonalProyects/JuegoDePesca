@@ -1,7 +1,11 @@
 --!strict
--- Spec de FishingConfig (R1 congelado/derivación/spawn, R3 invariantes de capacidad).
+-- Spec de FishingConfig (R1 congelado/derivación/spawn, R3 invariantes de capacidad) y del
+-- mundo greybox generado (R2: determinismo, .rbxmx versionado, deriva de config).
+local fs = require("@lune/fs")
+local roblox = require("@lune/roblox")
 local Harness = require("../lib/harness")
 local FishingConfig = require("../../src/ReplicatedStorage/Shared/FishingConfig")
+local greybox = require("../../scripts/greybox_model")
 
 local EPS = 1e-6
 
@@ -234,6 +238,151 @@ local function run(harness: Harness.Module): Harness.Results
 				end
 				t.expect(inRange).toBe(1)
 			end
+		end)
+	end)
+
+	t.describe("mundo greybox generado (R2)", function()
+		t.it(
+			"build() es determinístico y coincide byte a byte con el .rbxmx versionado",
+			function()
+				local first = greybox.build()
+				local second = greybox.build()
+				t.expect(type(first)).toBe("string")
+				t.expect(#first > 0).toBe(true)
+				t.expect(first == second).toBe(true)
+				local versioned = fs.readFile("src/Workspace/GreyboxWorld.rbxmx")
+				t.expect(first == versioned).toBe(true)
+			end
+		)
+
+		t.it("deserializa GreyboxWorld con 6 spots con prompt y sin Terrain ni scripts", function()
+			local xml = greybox.build()
+			local models = roblox.deserializeModel(xml, "xml")
+			t.expect(#models).toBe(1)
+			local world = models[1]
+			t.expect(world.Name).toBe("GreyboxWorld")
+			t.expect(world.ClassName).toBe("Model")
+
+			local spotCount = 0
+			local terrainCount = 0
+			local scriptCount = 0
+			local partCount = 0
+			local unanchored = 0
+			local function walk(inst: any): ()
+				for _, child in inst:GetChildren() do
+					if child.ClassName == "Terrain" then
+						terrainCount += 1
+					end
+					if
+						child.ClassName == "Script"
+						or child.ClassName == "LocalScript"
+						or child.ClassName == "ModuleScript"
+					then
+						scriptCount += 1
+					end
+					if string.match(child.Name, "^Spot_%d+$") then
+						spotCount += 1
+					end
+					if child.ClassName == "Part" then
+						partCount += 1
+						if child.Anchored ~= true then
+							unanchored += 1
+						end
+					end
+					walk(child)
+				end
+			end
+			walk(world)
+			t.expect(spotCount).toBe(FishingConfig.Spots.count)
+			t.expect(terrainCount).toBe(0)
+			t.expect(scriptCount).toBe(0)
+			t.expect(partCount).toBe(3 + FishingConfig.Spots.count)
+			t.expect(unanchored).toBe(0)
+
+			-- Deriva de config: cada marcador coincide posición a posición con spotPosition(i).
+			for i = 0, FishingConfig.Spots.count - 1 do
+				local marker = world:FindFirstChild("Spot_" .. tostring(i))
+				t.expect(marker ~= nil).toBe(true)
+				t.expect(marker.ClassName).toBe("Part")
+				t.expect(marker:GetAttribute("SpotId")).toBe(FishingConfig.spotId(i))
+				local expected = FishingConfig.spotPosition(i)
+				local position = marker.CFrame.Position
+				t.expect(near(position.X, expected.x, 1e-4)).toBe(true)
+				t.expect(near(position.Z, expected.z, 1e-4)).toBe(true)
+				t.expect(near(position.Y, FishingConfig.Spots.markerThickness / 2, 1e-4)).toBe(true)
+				t.expect(marker.Anchored).toBe(true)
+				t.expect(marker.CanCollide).toBe(false)
+				t.expect(marker.Shape == roblox.Enum.PartType.Cylinder).toBe(true)
+				t.expect(marker.Material == roblox.Enum.Material.SmoothPlastic).toBe(true)
+				t.expect(near(marker.Size.X, FishingConfig.Spots.markerThickness, 1e-4)).toBe(true)
+				t.expect(near(marker.Size.Y, FishingConfig.Spots.markerRadius * 2, 1e-4)).toBe(true)
+				t.expect(near(marker.Size.Z, FishingConfig.Spots.markerRadius * 2, 1e-4)).toBe(true)
+				t.expect(marker.Color == roblox.Color3.fromHex(FishingConfig.Palette.marker.color))
+					.toBe(true)
+
+				local prompt = marker:FindFirstChild("Prompt")
+				t.expect(prompt ~= nil).toBe(true)
+				t.expect(prompt.ClassName).toBe("ProximityPrompt")
+				t.expect(prompt.ActionText).toBe(FishingConfig.Prompt.actionText)
+				t.expect(prompt.ObjectText).toBe(FishingConfig.Prompt.objectText)
+				t.expect(prompt.HoldDuration).toBe(FishingConfig.Prompt.holdDuration)
+				t.expect(prompt.MaxActivationDistance).toBe(FishingConfig.Spots.interactionRadius)
+				t.expect(prompt.RequiresLineOfSight).toBe(false)
+				t.expect(prompt.KeyboardKeyCode == roblox.Enum.KeyCode.E).toBe(true)
+			end
+		end)
+
+		t.it("spawn, pradera, arena y laguna coinciden con la config", function()
+			local models = roblox.deserializeModel(greybox.build(), "xml")
+			local world = models[1]
+
+			local spawn = world:FindFirstChild("SpawnLocation")
+			t.expect(spawn ~= nil).toBe(true)
+			t.expect(spawn.ClassName).toBe("SpawnLocation")
+			local spawnPosition = spawn.CFrame.Position
+			t.expect(near(spawnPosition.X, FishingConfig.Spawn.position.x, 1e-4)).toBe(true)
+			t.expect(near(spawnPosition.Y, FishingConfig.Spawn.position.y, 1e-4)).toBe(true)
+			t.expect(near(spawnPosition.Z, FishingConfig.Spawn.position.z, 1e-4)).toBe(true)
+			t.expect(near(spawn.Size.X, FishingConfig.Spawn.size.x, 1e-4)).toBe(true)
+			t.expect(near(spawn.Size.Y, FishingConfig.Spawn.size.y, 1e-4)).toBe(true)
+			t.expect(near(spawn.Size.Z, FishingConfig.Spawn.size.z, 1e-4)).toBe(true)
+			t.expect(spawn.Anchored).toBe(true)
+			t.expect(spawn.Neutral).toBe(true)
+
+			local meadow = world:FindFirstChild("Meadow")
+			t.expect(meadow ~= nil).toBe(true)
+			t.expect(meadow.Material == roblox.Enum.Material.Grass).toBe(true)
+			t.expect(meadow.CanCollide).toBe(true)
+			t.expect(near(meadow.CFrame.Position.Y, -1, 1e-4)).toBe(true)
+			t.expect(near(meadow.Size.X, FishingConfig.World.meadowThickness, 1e-4)).toBe(true)
+			t.expect(near(meadow.Size.Y, FishingConfig.World.meadowRadius * 2, 1e-4)).toBe(true)
+			t.expect(near(meadow.Size.Z, FishingConfig.World.meadowRadius * 2, 1e-4)).toBe(true)
+
+			local sand = world:FindFirstChild("SandBank")
+			t.expect(sand ~= nil).toBe(true)
+			t.expect(sand.Material == roblox.Enum.Material.Sand).toBe(true)
+			t.expect(near(sand.CFrame.Position.Y, 0.1, 1e-4)).toBe(true)
+			t.expect(near(sand.Size.X, FishingConfig.World.sandThickness, 1e-4)).toBe(true)
+			t.expect(near(sand.Size.Y, FishingConfig.World.shoreOuterRadius * 2, 1e-4)).toBe(true)
+
+			local water = world:FindFirstChild("PondWater")
+			t.expect(water ~= nil).toBe(true)
+			t.expect(water.Material == roblox.Enum.Material.Glass).toBe(true)
+			t.expect(water.CanCollide).toBe(false)
+			t.expect(near(water.Transparency, 0.35, 1e-4)).toBe(true)
+			t.expect(near(water.CFrame.Position.Y, 0.15, 1e-4)).toBe(true)
+			t.expect(near(water.Size.X, FishingConfig.World.waterThickness, 1e-4)).toBe(true)
+			t.expect(near(water.Size.Y, FishingConfig.World.waterRadius * 2, 1e-4)).toBe(true)
+			t.expect(near(water.Size.Z, FishingConfig.World.waterRadius * 2, 1e-4)).toBe(true)
+			-- Tope del agua en waterTopY.
+			t.expect(
+				near(
+					water.CFrame.Position.Y + water.Size.X / 2,
+					FishingConfig.World.waterTopY,
+					1e-4
+				)
+			)
+				.toBe(true)
 		end)
 	end)
 

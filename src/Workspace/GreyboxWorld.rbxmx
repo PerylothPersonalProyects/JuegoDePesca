@@ -1,0 +1,370 @@
+<roblox version="4">
+  <Item class="Model" referent="0">
+    <Properties>
+      <string name="Name">GreyboxWorld</string>
+    </Properties>
+    <Item class="Part" referent="1">
+      <Properties>
+        <string name="Name">Meadow</string>
+        <bool name="Anchored">true</bool>
+        <CoordinateFrame name="CFrame">
+          <X>0</X>
+          <Y>-1</Y>
+          <Z>0</Z>
+          <R00>-0</R00>
+          <R01>-1</R01>
+          <R02>0</R02>
+          <R10>1</R10>
+          <R11>-0</R11>
+          <R12>0</R12>
+          <R20>0</R20>
+          <R21>0</R21>
+          <R22>1</R22>
+        </CoordinateFrame>
+        <bool name="CanCollide">true</bool>
+        <Color3uint8 name="Color3uint8">6267730</Color3uint8>
+        <token name="Material">1280</token>
+        <token name="shape">2</token>
+        <Vector3 name="size">
+          <X>2</X>
+          <Y>60</Y>
+          <Z>60</Z>
+        </Vector3>
+      </Properties>
+    </Item>
+    <Item class="Part" referent="2">
+      <Properties>
+        <string name="Name">SandBank</string>
+        <bool name="Anchored">true</bool>
+        <CoordinateFrame name="CFrame">
+          <X>0</X>
+          <Y>0.1000061</Y>
+          <Z>0</Z>
+          <R00>-0</R00>
+          <R01>-1</R01>
+          <R02>0</R02>
+          <R10>1</R10>
+          <R11>-0</R11>
+          <R12>0</R12>
+          <R20>0</R20>
+          <R21>0</R21>
+          <R22>1</R22>
+        </CoordinateFrame>
+        <bool name="CanCollide">true</bool>
+        <Color3uint8 name="Color3uint8">14930594</Color3uint8>
+        <token name="Material">1296</token>
+        <token name="shape">2</token>
+        <Vector3 name="size">
+          <X>0.19999695</X>
+          <Y>26</Y>
+          <Z>26</Z>
+        </Vector3>
+      </Properties>
+    </Item>
+    <Item class="Part" referent="3">
+      <Properties>
+        <string name="Name">PondWater</string>
+        <bool name="Anchored">true</bool>
+        <CoordinateFrame name="CFrame">
+          <X>0</X>
+          <Y>0.1499939</Y>
+          <Z>0</Z>
+          <R00>-0</R00>
+          <R01>-1</R01>
+          <R02>0</R02>
+          <R10>1</R10>
+          <R11>-0</R11>
+          <R12>0</R12>
+          <R20>0</R20>
+          <R21>0</R21>
+          <R22>1</R22>
+        </CoordinateFrame>
+        <bool name="CanCollide">false</bool>
+        <Color3uint8 name="Color3uint8">5223385</Color3uint8>
+        <token name="Material">1568</token>
+        <token name="shape">2</token>
+        <Vector3 name="size">
+          <X>0.30000305</X>
+          <Y>18</Y>
+          <Z>18</Z>
+        </Vector3>
+        <float name="Transparency">0.35</float>
+      </Properties>
+    </Item>
+    <Item class="Part" referent="4">
+      <Properties>
+        <string name="Name">Spot_0</string>
+        <bool name="Anchored">true</bool>
+        <BinaryString name="AttributesSerialize">AQAAAAYAAABTcG90SWQCBgAAAHNwb3RfMA==</BinaryString>
+        <CoordinateFrame name="CFrame">
+          <X>11.5</X>
+          <Y>0.1000061</Y>
+          <Z>0</Z>
+          <R00>-0</R00>
+          <R01>-1</R01>
+          <R02>0</R02>
+          <R10>1</R10>
+          <R11>-0</R11>
+          <R12>0</R12>
+          <R20>0</R20>
+          <R21>0</R21>
+          <R22>1</R22>
+        </CoordinateFrame>
+        <bool name="CanCollide">false</bool>
+        <Color3uint8 name="Color3uint8">15902017</Color3uint8>
+        <token name="Material">272</token>
+        <token name="shape">2</token>
+        <Vector3 name="size">
+          <X>0.19999695</X>
+          <Y>4.399994</Y>
+          <Z>4.399994</Z>
+        </Vector3>
+      </Properties>
+      <Item class="ProximityPrompt" referent="5">
+        <Properties>
+          <string name="Name">Prompt</string>
+          <string name="ActionText">Pescar</string>
+          <float name="HoldDuration">0</float>
+          <token name="KeyboardKeyCode">101</token>
+          <float name="MaxActivationDistance">5.5</float>
+          <string name="ObjectText">Spot de pesca</string>
+          <bool name="RequiresLineOfSight">false</bool>
+        </Properties>
+      </Item>
+    </Item>
+    <Item class="Part" referent="6">
+      <Properties>
+        <string name="Name">Spot_1</string>
+        <bool name="Anchored">true</bool>
+        <BinaryString name="AttributesSerialize">AQAAAAYAAABTcG90SWQCBgAAAHNwb3RfMQ==</BinaryString>
+        <CoordinateFrame name="CFrame">
+          <X>5.75</X>
+          <Y>0.1000061</Y>
+          <Z>9.95929</Z>
+          <R00>-0</R00>
+          <R01>-1</R01>
+          <R02>0</R02>
+          <R10>1</R10>
+          <R11>-0</R11>
+          <R12>0</R12>
+          <R20>0</R20>
+          <R21>0</R21>
+          <R22>1</R22>
+        </CoordinateFrame>
+        <bool name="CanCollide">false</bool>
+        <Color3uint8 name="Color3uint8">15902017</Color3uint8>
+        <token name="Material">272</token>
+        <token name="shape">2</token>
+        <Vector3 name="size">
+          <X>0.19999695</X>
+          <Y>4.399994</Y>
+          <Z>4.399994</Z>
+        </Vector3>
+      </Properties>
+      <Item class="ProximityPrompt" referent="7">
+        <Properties>
+          <string name="Name">Prompt</string>
+          <string name="ActionText">Pescar</string>
+          <float name="HoldDuration">0</float>
+          <token name="KeyboardKeyCode">101</token>
+          <float name="MaxActivationDistance">5.5</float>
+          <string name="ObjectText">Spot de pesca</string>
+          <bool name="RequiresLineOfSight">false</bool>
+        </Properties>
+      </Item>
+    </Item>
+    <Item class="Part" referent="8">
+      <Properties>
+        <string name="Name">Spot_2</string>
+        <bool name="Anchored">true</bool>
+        <BinaryString name="AttributesSerialize">AQAAAAYAAABTcG90SWQCBgAAAHNwb3RfMg==</BinaryString>
+        <CoordinateFrame name="CFrame">
+          <X>-5.75</X>
+          <Y>0.1000061</Y>
+          <Z>9.95929</Z>
+          <R00>-0</R00>
+          <R01>-1</R01>
+          <R02>0</R02>
+          <R10>1</R10>
+          <R11>-0</R11>
+          <R12>0</R12>
+          <R20>0</R20>
+          <R21>0</R21>
+          <R22>1</R22>
+        </CoordinateFrame>
+        <bool name="CanCollide">false</bool>
+        <Color3uint8 name="Color3uint8">15902017</Color3uint8>
+        <token name="Material">272</token>
+        <token name="shape">2</token>
+        <Vector3 name="size">
+          <X>0.19999695</X>
+          <Y>4.399994</Y>
+          <Z>4.399994</Z>
+        </Vector3>
+      </Properties>
+      <Item class="ProximityPrompt" referent="9">
+        <Properties>
+          <string name="Name">Prompt</string>
+          <string name="ActionText">Pescar</string>
+          <float name="HoldDuration">0</float>
+          <token name="KeyboardKeyCode">101</token>
+          <float name="MaxActivationDistance">5.5</float>
+          <string name="ObjectText">Spot de pesca</string>
+          <bool name="RequiresLineOfSight">false</bool>
+        </Properties>
+      </Item>
+    </Item>
+    <Item class="Part" referent="10">
+      <Properties>
+        <string name="Name">Spot_3</string>
+        <bool name="Anchored">true</bool>
+        <BinaryString name="AttributesSerialize">AQAAAAYAAABTcG90SWQCBgAAAHNwb3RfMw==</BinaryString>
+        <CoordinateFrame name="CFrame">
+          <X>-11.5</X>
+          <Y>0.1000061</Y>
+          <Z>0</Z>
+          <R00>-0</R00>
+          <R01>-1</R01>
+          <R02>0</R02>
+          <R10>1</R10>
+          <R11>-0</R11>
+          <R12>0</R12>
+          <R20>0</R20>
+          <R21>0</R21>
+          <R22>1</R22>
+        </CoordinateFrame>
+        <bool name="CanCollide">false</bool>
+        <Color3uint8 name="Color3uint8">15902017</Color3uint8>
+        <token name="Material">272</token>
+        <token name="shape">2</token>
+        <Vector3 name="size">
+          <X>0.19999695</X>
+          <Y>4.399994</Y>
+          <Z>4.399994</Z>
+        </Vector3>
+      </Properties>
+      <Item class="ProximityPrompt" referent="11">
+        <Properties>
+          <string name="Name">Prompt</string>
+          <string name="ActionText">Pescar</string>
+          <float name="HoldDuration">0</float>
+          <token name="KeyboardKeyCode">101</token>
+          <float name="MaxActivationDistance">5.5</float>
+          <string name="ObjectText">Spot de pesca</string>
+          <bool name="RequiresLineOfSight">false</bool>
+        </Properties>
+      </Item>
+    </Item>
+    <Item class="Part" referent="12">
+      <Properties>
+        <string name="Name">Spot_4</string>
+        <bool name="Anchored">true</bool>
+        <BinaryString name="AttributesSerialize">AQAAAAYAAABTcG90SWQCBgAAAHNwb3RfNA==</BinaryString>
+        <CoordinateFrame name="CFrame">
+          <X>-5.75</X>
+          <Y>0.1000061</Y>
+          <Z>-9.95929</Z>
+          <R00>-0</R00>
+          <R01>-1</R01>
+          <R02>0</R02>
+          <R10>1</R10>
+          <R11>-0</R11>
+          <R12>0</R12>
+          <R20>0</R20>
+          <R21>0</R21>
+          <R22>1</R22>
+        </CoordinateFrame>
+        <bool name="CanCollide">false</bool>
+        <Color3uint8 name="Color3uint8">15902017</Color3uint8>
+        <token name="Material">272</token>
+        <token name="shape">2</token>
+        <Vector3 name="size">
+          <X>0.19999695</X>
+          <Y>4.399994</Y>
+          <Z>4.399994</Z>
+        </Vector3>
+      </Properties>
+      <Item class="ProximityPrompt" referent="13">
+        <Properties>
+          <string name="Name">Prompt</string>
+          <string name="ActionText">Pescar</string>
+          <float name="HoldDuration">0</float>
+          <token name="KeyboardKeyCode">101</token>
+          <float name="MaxActivationDistance">5.5</float>
+          <string name="ObjectText">Spot de pesca</string>
+          <bool name="RequiresLineOfSight">false</bool>
+        </Properties>
+      </Item>
+    </Item>
+    <Item class="Part" referent="14">
+      <Properties>
+        <string name="Name">Spot_5</string>
+        <bool name="Anchored">true</bool>
+        <BinaryString name="AttributesSerialize">AQAAAAYAAABTcG90SWQCBgAAAHNwb3RfNQ==</BinaryString>
+        <CoordinateFrame name="CFrame">
+          <X>5.75</X>
+          <Y>0.1000061</Y>
+          <Z>-9.95929</Z>
+          <R00>-0</R00>
+          <R01>-1</R01>
+          <R02>0</R02>
+          <R10>1</R10>
+          <R11>-0</R11>
+          <R12>0</R12>
+          <R20>0</R20>
+          <R21>0</R21>
+          <R22>1</R22>
+        </CoordinateFrame>
+        <bool name="CanCollide">false</bool>
+        <Color3uint8 name="Color3uint8">15902017</Color3uint8>
+        <token name="Material">272</token>
+        <token name="shape">2</token>
+        <Vector3 name="size">
+          <X>0.19999695</X>
+          <Y>4.399994</Y>
+          <Z>4.399994</Z>
+        </Vector3>
+      </Properties>
+      <Item class="ProximityPrompt" referent="15">
+        <Properties>
+          <string name="Name">Prompt</string>
+          <string name="ActionText">Pescar</string>
+          <float name="HoldDuration">0</float>
+          <token name="KeyboardKeyCode">101</token>
+          <float name="MaxActivationDistance">5.5</float>
+          <string name="ObjectText">Spot de pesca</string>
+          <bool name="RequiresLineOfSight">false</bool>
+        </Properties>
+      </Item>
+    </Item>
+    <Item class="SpawnLocation" referent="16">
+      <Properties>
+        <string name="Name">SpawnLocation</string>
+        <bool name="Anchored">true</bool>
+        <CoordinateFrame name="CFrame">
+          <X>0</X>
+          <Y>0.5</Y>
+          <Z>15</Z>
+          <R00>1</R00>
+          <R01>0</R01>
+          <R02>0</R02>
+          <R10>0</R10>
+          <R11>1</R11>
+          <R12>0</R12>
+          <R20>0</R20>
+          <R21>0</R21>
+          <R22>1</R22>
+        </CoordinateFrame>
+        <bool name="CanCollide">true</bool>
+        <Color3uint8 name="Color3uint8">12568527</Color3uint8>
+        <token name="Material">272</token>
+        <bool name="Neutral">true</bool>
+        <Vector3 name="size">
+          <X>6</X>
+          <Y>1</Y>
+          <Z>6</Z>
+        </Vector3>
+      </Properties>
+    </Item>
+  </Item>
+</roblox>
