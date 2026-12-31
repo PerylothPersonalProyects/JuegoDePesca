@@ -50,6 +50,9 @@ local FLUSH_JITTER = 15
 local GLOBAL_FLUSH_INTERVAL = 130
 local GLOBAL_MIN_INTERVAL = 120
 local CLOSE_BUDGET_SECONDS = 20
+-- Backoff del reintento de load para sesiones bloqueadas por error de DataStore.
+local LOAD_RETRY_BASE_DELAY = 5
+local LOAD_RETRY_MAX_DELAY = 60
 
 -- Adaptadores con servicios reales inyectados.
 local profileStore = DataStoreProfileStore.new({
@@ -122,6 +125,13 @@ local function drainPendingGlobal(): ()
 		return
 	end
 	local result = globalLeaderboard.flush(entries)
+	-- Las fallidas y las frenadas por ventana se retienen para la próxima ventana.
+	-- Las escritas OK (y las que no necesitaban escritura) se descartan.
+	for _, entry in entries do
+		if result.retryIds[entry.userId] and pendingGlobal[entry.userId] == nil then
+			pendingGlobal[entry.userId] = entry
+		end
+	end
 	if result.failed > 0 then
 		warn(
 			string.format(
@@ -150,6 +160,39 @@ if castLineRemote == nil then
 	castLineRemote = remote
 end
 
+-- Reintento de carga con backoff simple para sesiones bloqueadas por error de load.
+-- Si el jugador se va o la sesión deja de estar bloqueada, el loop termina solo.
+local function scheduleLoadRetry(userId: number): ()
+	task.spawn(function()
+		local delay = LOAD_RETRY_BASE_DELAY
+		while true do
+			task.wait(delay)
+			local current = sessions[userId]
+			if current == nil or not current.blocked then
+				return
+			end
+			local player = Players:GetPlayerByUserId(userId)
+			if player == nil then
+				return
+			end
+			local retried = flow.join(player)
+			if not retried.blocked then
+				sessions[userId] = retried
+				print(
+					string.format(
+						"[%s] perfil de %d recuperado tras reintento de load",
+						GameConfig.Name,
+						userId
+					)
+				)
+				return
+			end
+			sessions[userId] = retried
+			delay = math.min(delay * 2, LOAD_RETRY_MAX_DELAY)
+		end
+	end)
+end
+
 local function onPlayerAdded(player: Player): ()
 	if sessions[player.UserId] ~= nil then
 		return
@@ -159,12 +202,13 @@ local function onPlayerAdded(player: Player): ()
 	if session.blocked then
 		warn(
 			string.format(
-				"[%s] perfil bloqueado para %d: %s",
+				"[%s] perfil bloqueado para %d: %s (reintenta con backoff)",
 				GameConfig.Name,
 				player.UserId,
 				tostring(session.blockReason)
 			)
 		)
+		scheduleLoadRetry(player.UserId)
 	end
 end
 

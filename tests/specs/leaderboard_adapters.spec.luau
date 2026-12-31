@@ -78,6 +78,7 @@ local function run(harness: Harness.Module): Harness.Results
 			local second = board.flush({ { userId = 1, kg = 3.5 } })
 			t.expect(second.written).toBe(0)
 			t.expect(second.skipped).toBe(1)
+			t.expect(second.retryIds[1]).toBe(nil)
 			t.expect(fake:getWriteCount()).toBe(1)
 		end)
 
@@ -85,6 +86,7 @@ local function run(harness: Harness.Module): Harness.Results
 			local board, fake = newGlobal()
 			local result = board.flush({ { userId = 1, kg = 0 } })
 			t.expect(result.written).toBe(0)
+			t.expect(result.retryIds[1]).toBe(nil)
 			t.expect(fake:getWriteCount()).toBe(0)
 		end)
 
@@ -108,10 +110,12 @@ local function run(harness: Harness.Module): Harness.Results
 			local throttled = board.flush({ { userId = 1, kg = 4 } })
 			t.expect(throttled.written).toBe(0)
 			t.expect(throttled.skipped).toBe(1)
+			t.expect(throttled.retryIds[1]).toBe(true)
 			t.expect(fake:getStored("Player_1")).toBe(350)
 			advance(111)
 			local released = board.flush({ { userId = 1, kg = 4 } })
 			t.expect(released.written).toBe(1)
+			t.expect(released.retryIds[1]).toBe(nil)
 			t.expect(fake:getStored("Player_1")).toBe(400)
 		end)
 
@@ -127,6 +131,8 @@ local function run(harness: Harness.Module): Harness.Results
 				t.expect(result.failed).toBe(1)
 				t.expect(result.written).toBe(1)
 				t.expect(#result.errors).toBe(1)
+				t.expect(result.retryIds[1]).toBe(true)
+				t.expect(result.retryIds[2]).toBe(nil)
 				t.expect(fake:getStored("Player_2")).toBe(200)
 				t.expect(fake:getStored("Player_1")).toBe(nil)
 
@@ -134,6 +140,7 @@ local function run(harness: Harness.Module): Harness.Results
 				advance(130)
 				local retry = board.flush({ { userId = 1, kg = 3.5 } })
 				t.expect(retry.written).toBe(1)
+				t.expect(retry.retryIds[1]).toBe(nil)
 				t.expect(fake:getStored("Player_1")).toBe(350)
 			end
 		)

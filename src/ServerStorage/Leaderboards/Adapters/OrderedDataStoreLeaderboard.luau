@@ -21,6 +21,9 @@ export type FlushResult = {
 	skipped: number,
 	failed: number,
 	errors: { string },
+	-- Jugadores cuya entrada NO quedó persistida y conviene reintentar en la próxima ventana
+	-- (fallos de escritura y frenados por la ventana mínima; no incluye kg sin cambio o kg = 0).
+	retryIds: { [number]: boolean },
 }
 
 export type OrderedLeaderboardDeps = {
@@ -95,7 +98,13 @@ function OrderedDataStoreLeaderboard.new(deps: OrderedLeaderboardDeps): OrderedL
 	end
 
 	local function flush(entries: { FlushEntry }): FlushResult
-		local result: FlushResult = { written = 0, skipped = 0, failed = 0, errors = {} }
+		local result: FlushResult = {
+			written = 0,
+			skipped = 0,
+			failed = 0,
+			errors = {},
+			retryIds = {},
+		}
 
 		-- Dedupe por jugador conservando el máximo kg dentro de esta ventana.
 		local best: { [number]: number } = {}
@@ -121,6 +130,7 @@ function OrderedDataStoreLeaderboard.new(deps: OrderedLeaderboardDeps): OrderedL
 			local previousAt = lastFlushedAt[userId]
 			if previousAt ~= nil and currentTime - previousAt < minInterval then
 				result.skipped += 1
+				result.retryIds[userId] = true
 				continue
 			end
 			if lastValue[userId] == value then
@@ -137,6 +147,7 @@ function OrderedDataStoreLeaderboard.new(deps: OrderedLeaderboardDeps): OrderedL
 				result.written += 1
 			else
 				result.failed += 1
+				result.retryIds[userId] = true
 				table.insert(result.errors, tostring(err))
 			end
 		end
