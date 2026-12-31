@@ -2,7 +2,8 @@
 
 Juego de pesca para Roblox. Lanzás la caña, pescás, juntás Coins y volvés a probar.
 
-- **Sitio del proyecto:** https://perylothpersonalproyects.github.io/JuegoDePesca/
+- **Sitio del proyecto (inversores):** https://perylothpersonalproyects.github.io/JuegoDePesca/
+- **Bitácora técnica (equipo y due diligence):** https://perylothpersonalproyects.github.io/JuegoDePesca/tech.html
 - **Repo:** https://github.com/PerylothPersonalProyects/JuegoDePesca
 
 ## Estado
@@ -70,10 +71,12 @@ rokit.toml                  # toolchain fijado
 
 ## Sitio del proyecto (GitHub Pages)
 
-El sitio es estático y vive en `site/`:
+El sitio es estático y vive en `site/`. Tiene dos páginas con propósitos distintos:
 
-- `site/index.html` — la página (hero, ficha del juego, hoja de ruta, stack).
-- `site/styles.css` y `site/main.js` — estilos e interacción (el botón «Lanzar la caña»).
+- **`site/index.html`** — sitio para inversores. Nada técnico y sin enlaces al repo: propuesta del juego, ficha de captura, «Lo que estamos cocinando», «Zona de pesca» interactiva (caña + balde de 8 capturas) y hoja de ruta.
+- **`site/tech.html`** — bitácora técnica para el equipo y la due diligence: diagrama de arquitectura en SVG (implementado vs. planificado), funcionalidades formuladas con su estado, stack y comandos, y estructura del repo.
+- `site/styles.css` + `site/main.js` — estilos e interacción de la página principal.
+- `site/tech.css` — estilos de la bitácora técnica.
 - `site/assets/` — fuentes autoalojadas e ícono.
 
 Se publica con GitHub Actions mediante `.github/workflows/pages.yml`: cada push a `main` que toque `site/` o el workflow empaqueta `site/` y lo despliega en Pages. También se puede correr a mano desde **Actions → «Publicar sitio (GitHub Pages)» → Run workflow**.
@@ -82,4 +85,4 @@ Configuración del repo: **Settings → Pages → Source: GitHub Actions**.
 
 ## Documentación
 
-El GDD, el diseño de economía y los criterios de validación van a vivir versionados en `docs/` (próximo cambio). Por ahora, el punto de entrada para el equipo es el [sitio del proyecto](https://perylothpersonalproyects.github.io/JuegoDePesca/) y este README.
+El GDD, el diseño de economía y los criterios de validación van a vivir versionados en `docs/` (próximo cambio). Por ahora, el punto de entrada para el equipo es la [bitácora técnica](https://perylothpersonalproyects.github.io/JuegoDePesca/tech.html) y este README.
