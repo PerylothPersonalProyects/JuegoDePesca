@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JuegoDePesca — Diseño, economía y validación</title>
+<style>
+  :root {
+    --bg: #081426;
+    --bg2: #0a1f38;
+    --surface: #0f2a45;
+    --surface-2: #12304f;
+    --border: #1e3a5f;
+    --text: #e6edf3;
+    --muted: #8fb0c9;
+    --accent: #38bdf8;
+    --accent-2: #22d3ee;
+    --gold: #fbbf24;
+    --green: #34d399;
+    --red: #f87171;
+    --code-bg: #071526;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+    color: var(--text);
+    background: linear-gradient(180deg, var(--bg) 0%, var(--bg2) 40%, #0d2a44 100%);
+    min-height: 100vh;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 0 22px; }
+
+  header.hero {
+    padding: 64px 0 40px;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+    background:
+      radial-gradient(1200px 400px at 50% -120px, rgba(56,189,248,0.18), transparent 60%);
+  }
+  .eyebrow {
+    font-size: 12px; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--accent-2); font-weight: 600; margin-bottom: 12px;
+  }
+  header.hero h1 { font-size: 44px; font-weight: 800; letter-spacing: -0.5px; }
+  header.hero h1 span { color: var(--accent); }
+  .subtitle { color: var(--muted); font-size: 17px; margin-top: 10px; max-width: 620px; margin-left: auto; margin-right: auto; }
+
+  nav.tabs {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(8,20,38,0.85); backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  nav.tabs .wrap { display: flex; gap: 4px; overflow-x: auto; }
+  nav.tabs a {
+    color: var(--muted); text-decoration: none; font-weight: 600; font-size: 14px;
+    padding: 14px 16px; border-bottom: 2px solid transparent; white-space: nowrap;
+  }
+  nav.tabs a:hover { color: var(--text); }
+  nav.tabs a.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  main { padding: 44px 0 24px; }
+  section { padding: 28px 0; border-bottom: 1px solid var(--border); }
+  section:last-of-type { border-bottom: none; }
+
+  h2 {
+    font-size: 26px; font-weight: 800; margin-bottom: 4px; letter-spacing: -0.3px;
+  }
+  h2 .n { color: var(--accent); margin-right: 8px; font-weight: 700; }
+  h3 { font-size: 18px; font-weight: 700; margin: 26px 0 10px; color: var(--accent-2); }
+  p { color: var(--text); margin: 8px 0; }
+  .lead { color: var(--muted); font-size: 15px; margin-bottom: 18px; }
+
+  ul, ol { margin: 8px 0 12px 22px; }
+  li { margin: 7px 0; }
+  li::marker { color: var(--accent); }
+  strong { color: #fff; }
+  code {
+    background: var(--code-bg); border: 1px solid var(--border);
+    padding: 1px 6px; border-radius: 5px; font-size: 13px;
+    font-family: "Cascadia Code", Consolas, "SF Mono", Menlo, monospace;
+    color: var(--accent-2);
+  }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 20px 22px; margin: 18px 0;
+  }
+  .card h3 { margin-top: 0; }
+
+  table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 14.5px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+  th { color: var(--muted); font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: 0.6px; }
+  tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: var(--surface-2); }
+
+  .badge {
+    display: inline-block; padding: 2px 10px; border-radius: 999px;
+    font-size: 12px; font-weight: 700; letter-spacing: 0.4px; color: #fff;
+  }
+  .badge.normal { background: #475569; }
+  .badge.raro { background: #2563eb; }
+  .badge.epico { background: #b45309; }
+  .badge.merge { background: #059669; }
+
+  .callout {
+    border-left: 4px solid var(--accent); background: var(--surface);
+    border-radius: 0 10px 10px 0; padding: 14px 18px; margin: 16px 0;
+  }
+  .callout.gold { border-left-color: var(--gold); }
+  .callout.warn { border-left-color: var(--red); }
+  .callout .t { font-weight: 700; margin-bottom: 2px; }
+
+  pre {
+    background: var(--code-bg); border: 1px solid var(--border);
+    border-radius: 10px; padding: 16px 18px; overflow-x: auto; margin: 14px 0;
+  }
+  pre code { background: none; border: none; padding: 0; color: #c9d7e8; font-size: 13.5px; line-height: 1.7; }
+  .cmd { color: var(--muted); }
+  .kw { color: var(--accent-2); }
+
+  footer {
+    text-align: center; color: var(--muted); font-size: 13px;
+    padding: 34px 0 48px; border-top: 1px solid var(--border);
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+
+  @media (max-width: 600px) {
+    header.hero h1 { font-size: 32px; }
+    .wrap { padding: 0 16px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Juego de pesca · Roblox</div>
+    <h1>JuegoDePesca <span>· Pesca Divertida</span></h1>
+    <p class="subtitle">Vertical v1 — documento de diseño, economía y plan de validación.</p>
+  </div>
+</header>
+
+<nav class="tabs">
+  <div class="wrap">
+    <a href="#gdd" class="active">🎮 Diseño (GDD)</a>
+    <a href="#economia">💰 Economía</a>
+    <a href="#validacion">✅ Validación</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <!-- ======== GDD ======== -->
+  <section id="gdd">
+    <h2><span class="n">01</span>Game Design Document</h2>
+    <p class="lead">Resumen del vertical v1. La economía se detalla en la sección <a href="#economia" style="color:var(--accent)">Economía</a> y cómo se valida en <a href="#validacion" style="color:var(--accent)">Validación</a>.</p>
+
+    <div class="card">
+      <h3>🎣 Loop principal</h3>
+      <ol>
+        <li><strong>Lanzar</strong> la caña.</li>
+        <li><strong>Picada</strong>: cada tirada puede no picar nada (25&nbsp;% de no-picada); si pica, se decide rareza y peso.</li>
+        <li><strong>Rareza</strong>: normal, raro o épico, con peso en kg dentro del rango de la rareza.</li>
+        <li><strong>Peso (kg)</strong>: se suma al total del jugador y al conteo de su rareza; el total define el ranking.</li>
+        <li>Volver a lanzar: el ranking local se actualiza al instante y el perfil se guarda en el flush periódico.</li>
+      </ol>
+    </div>
+
+    <h3>🐟 Rarezas y pesos</h3>
+    <p>La tabla de <code>FishingRules</code> es la única fuente de verdad. Probabilidades condicionadas a que pique (suman 1):</p>
+    <table>
+      <thead><tr><th>Rareza</th><th>Probabilidad</th><th>Peso mínimo</th><th>Peso máximo</th></tr></thead>
+      <tbody>
+        <tr><td><span class="badge normal">normal</span></td><td>60&nbsp;%</td><td>0.5 kg</td><td>2.5 kg</td></tr>
+        <tr><td><span class="badge raro">raro</span></td><td>30&nbsp;%</td><td>2.5 kg</td><td>5.0 kg</td></tr>
+        <tr><td><span class="badge epico">épico</span></td><td>10&nbsp;%</td><td>5.0 kg</td><td>10.0 kg</td></tr>
+      </tbody>
+    </table>
+    <p>Una tirada sin picada no devuelve rareza ni peso, no emite eventos y no toca el perfil.</p>
+
+    <h3>🎨 Skins (Game Pass)</h3>
+    <p>Cada pez (rareza) tiene una <strong>skin cosmética</strong> asociada, vendida como <strong>Game Pass permanente</strong>. Si el jugador posee la skin en vivo al capturar ese pez, la captura lleva esa skin; si no, ninguna. El catálogo compartido vive en <code>Shared/Passes/SkinCatalog</code> y no contiene lógica de recibos.</p>
+    <p>Detalle de monetización, trial y revocación en la sección <a href="#economia" style="color:var(--accent)">Economía</a>.</p>
+
+    <div class="card">
+      <h3>🏆 Leaderboards</h3>
+      <ul>
+        <li><strong>Local (server actual)</strong>: ranking en memoria de los jugadores presentes, ordenado por kg descendente (empate: UserId ascendente). Refleja cada captura al instante y se actualiza al salir un jugador.</li>
+        <li><strong>Global (universo)</strong>: <code>OrderedDataStore</code> con valores enteros en centi-kg (3.5&nbsp;kg = 350, que rankea sobre 3.4&nbsp;kg = 340). Se escribe <strong>solo</strong> en las ventanas de flush (nunca por captura) y se lee descendente.</li>
+      </ul>
+    </div>
+
+    <h3>📊 Analytics</h3>
+    <ul>
+      <li><code>fish_caught</code>: una captura aplicada con rareza, peso y total. Una tirada sin picada no emite.</li>
+      <li><code>pass_purchased</code>: una sola vez por jugador y pase cuando el ownership permanente pasa a poseído durante la sesión; el ownership preexistente no emite y el trial no emite.</li>
+      <li>Un sink caído nunca afecta gameplay ni guardado.</li>
+    </ul>
+  </section>
+
+  <!-- ======== ECONOMÍA ======== -->
+  <section id="economia">
+    <h2><span class="n">02</span>Economía</h2>
+    <div class="callout gold"><div class="t">💡 En una frase</div>Los kilos son puntaje, <strong>no</strong> moneda.</div>
+
+    <h3>Kilos ≠ moneda</h3>
+    <ul>
+      <li>Los kilos (<code>totalKg</code>) miden progreso y ranking. No se gastan, no se compran y no se convierten en otra moneda.</li>
+      <li>No hay moneda interna en v1: no hay coins, gemas ni tienda con precio en especie.</li>
+      <li>El ranking global persiste el total en centi-kg enteros (<code>OrderedDataStore</code>), solo para ordenar.</li>
+    </ul>
+
+    <h3>Qué se vende</h3>
+    <ul>
+      <li>La <strong>única venta</strong> son <strong>skins cosméticas permanentes de pez</strong> como <strong>Game Pass</strong> de Roblox (una por pez del catálogo).</li>
+      <li>Son puramente cosméticas: no dan bonus de peso, ni probabilidad, ni ventaja competitiva.</li>
+      <li>v1 no vende ítems aleatorios pagos ni cajas/loot: no hay odds que declarar porque no hay azar pago.</li>
+      <li>Los <code>passId</code> del catálogo son placeholders (<code>9000001–9000003</code>) hasta crear los Game Pass reales.</li>
+    </ul>
+
+    <h3>Verdad de ownership: en vivo</h3>
+    <ul>
+      <li>La titularidad se resuelve <strong>en vivo</strong> con <code>GetPassOwnershipAsync</code>; no se usa <code>UserOwnsGamePassAsync</code> ni el flag <code>wasPurchased</code> como verdad.</li>
+      <li>Se considera <strong>permanente</strong> solo si <code>Owned == true</code>, <code>Active == true</code> y sin <code>EndTime</code>.</li>
+      <li><strong>Trial</strong> (<code>Owned == false</code> y <code>Active == true</code>) da acceso temporal en runtime: aplica la skin al capturar, pero no se persiste ni emite <code>pass_purchased</code>.</li>
+      <li><strong><code>Active == false</code></strong>: la skin <strong>no habilita</strong> (aunque <code>Owned</code> sea <code>true</code>): pase inactivo, vencido o revocado.</li>
+      <li>Un error de la API de ownership se trata como denegado.</li>
+    </ul>
+
+    <h3><code>ownedSkins</code> es solo cache</h3>
+    <ul>
+      <li><code>ownedSkins</code> en el perfil es una <strong>cache</strong>: solo se persiste lo que el vivo confirma como permanente.</li>
+      <li>La cache <strong>nunca otorga</strong> una skin si el ownership en vivo la niega; se reconcilia contra el vivo.</li>
+      <li>El trial <strong>nunca</strong> se persiste.</li>
+      <li>Los datos se guardan con <code>UpdateAsync</code> transform-only, key <code>Player_&lt;UserId&gt;</code>.</li>
+    </ul>
+
+    <div class="callout warn">
+      <div class="t">🚧 Fuera de alcance en v1 (definido como v2)</div>
+      <ul>
+        <li><strong>cebos pagos</strong> e ítems consumibles pagos.</li>
+        <li><strong>ProcessReceipt</strong> / recibos de Dev Products / ledger de compras.</li>
+        <li><strong>PolicyService</strong> y controles de cumplimiento para ítems aleatorios pagos.</li>
+        <li><strong>odds</strong> / probabilidades declaradas para cajas o sorteos pagos.</li>
+        <li><strong>LogEconomyEvent</strong> y eventos de economía de Roblox.</li>
+        <li>Cualquier moneda gastable o conversión de kg a premios.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ======== VALIDACIÓN ======== -->
+  <section id="validacion">
+    <h2><span class="n">03</span>Validación</h2>
+    <p class="lead">Cada barra dice qué se puede probar y si necesita un place de Roblox.</p>
+    <div class="callout"><div class="t">✅ Regla de merge</div>La barra mínima de merge es <span class="badge merge">V0 + V1</span> — todo lo demás requiere place y se valida aparte.</div>
+
+    <table>
+      <thead><tr><th>Barra</th><th>Qué es</th><th>Requiere place</th></tr></thead>
+      <tbody>
+        <tr><td><strong>V0</strong></td><td>Specs Lune con fakes (core puro y flujos vía puertos fake)</td><td>No</td></tr>
+        <tr><td><strong>V1</strong></td><td>Estático offline: <code>rojo build</code>, <code>selene</code>, <code>stylua</code>, guards, chequeo de docs</td><td>No</td></tr>
+        <tr><td><strong>V2</strong></td><td>Playtest en Studio: adaptadores reales (DataStore, Game Pass, <code>OrderedDataStore</code>)</td><td>Sí</td></tr>
+        <tr><td><strong>V3</strong></td><td>Publicado: <code>AnalyticsService</code> real, Game Pass real (compra/trial/revocación)</td><td>Sí</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Comandos offline (V0 + V1)</h3>
+    <pre><code><span class="cmd">lune run tests/run.luau</span>          <span class="kw"># V0: specs con fakes + guards V1</span>
+<span class="cmd">selene src tests</span>                 <span class="kw"># lint</span>
+<span class="cmd">stylua --check src tests</span>         <span class="kw"># formato</span>
+<span class="cmd">rojo build -o build/JuegoDePesca.rbxlx</span>  <span class="kw"># compila el place y valida el manifiesto</span></code></pre>
+
+    <h3>Requiere place (fuera de la barra mínima)</h3>
+    <table>
+      <thead><tr><th>Qué</th><th>Barra</th></tr></thead>
+      <tbody>
+        <tr><td>Adaptadores de DataStore (<code>PlayerProfiles</code>, <code>UpdateAsync</code>)</td><td>V2</td></tr>
+        <tr><td><code>GetPassOwnershipAsync</code> y <code>PromptGamePassPurchase</code></td><td>V2</td></tr>
+        <tr><td><code>OrderedDataStore</code> global (centi-kg)</td><td>V2</td></tr>
+        <tr><td><code>AnalyticsService</code> (<code>fish_caught</code> / <code>pass_purchased</code>)</td><td>V3</td></tr>
+        <tr><td>Wiring real del <code>Bootstrap</code> (flush, <code>BindToClose</code>, remotes)</td><td>V2</td></tr>
+      </tbody>
+    </table>
+    <p>Las filas de "requiere place" no bloquean el merge offline; quedan registradas para el playtest (V2) y la publicación (V3).</p>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    JuegoDePesca · Pesca Divertida — Vertical v1 &nbsp;·&nbsp;
+    <a href="https://github.com/PerylothPersonalProyects/JuegoDePesca">repositorio</a>
+    &nbsp;·&nbsp; docs fuente: <a href="https://github.com/PerylothPersonalProyects/JuegoDePesca/tree/main/docs">docs/</a>
+  </div>
+</footer>
+
+<script>
+  // resaltar tab activa al hacer scroll (progresivo, no requiere nada)
+  const links = document.querySelectorAll('nav.tabs a');
+  const map = {};
+  links.forEach(l => { const id = l.getAttribute('href').slice(1); map[id] = l; });
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        links.forEach(x => x.classList.remove('active'));
+        if (map[e.target.id]) map[e.target.id].classList.add('active');
+      }
+    });
+  }, { rootMargin: '-40% 0px -55% 0px' });
+  document.querySelectorAll('main section').forEach(s => obs.observe(s));
+</script>
+
+</body>
+</html>
