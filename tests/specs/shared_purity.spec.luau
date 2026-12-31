@@ -60,6 +60,32 @@ local function collectLuauFiles(dir: string, out: { string })
 	end
 end
 
+-- Junta todos los archivos de un directorio (o solo los de una extensión si se pasa).
+local function collectFiles(dir: string, out: { string }, extension: string?): ()
+	for _, entry in fs.readDir(dir) do
+		local path = dir .. "/" .. entry
+		if fs.isDir(path) then
+			collectFiles(path, out, extension)
+		elseif extension == nil or string.sub(entry, -#extension) == extension then
+			table.insert(out, path)
+		end
+	end
+end
+
+local function countOccurrences(source: string, needle: string): number
+	local count = 0
+	local start = 1
+	while true do
+		local index = string.find(source, needle, start, true)
+		if index == nil then
+			break
+		end
+		count += 1
+		start = index + 1
+	end
+	return count
+end
+
 local function isWordChar(char: string): boolean
 	return char ~= "" and string.match(char, "[%w_]") ~= nil
 end
@@ -198,6 +224,93 @@ local function run(harness: Harness.Module): Harness.Results
 			t.expect(manifest.tree.ServerScriptService["$path"]).toBe("src/ServerScriptService")
 			t.expect(manifest.tree.StarterPlayer.StarterPlayerScripts["$path"])
 				.toBe("src/StarterPlayer/StarterPlayerScripts")
+		end)
+
+		t.it("mapea Workspace a src/Workspace y no declara Terrain", function()
+			local raw = fs.readFile("default.project.json")
+			local manifest: any = serde.decode("json", raw)
+			t.expect(manifest.tree.Workspace ~= nil).toBe(true)
+			t.expect(manifest.tree.Workspace["$path"]).toBe("src/Workspace")
+			t.expect(string.find(raw, "Terrain", 1, true)).toBe(nil)
+		end)
+
+		t.it("GreyboxWorld.rbxmx está versionado (negado en .gitignore) y presente", function()
+			t.expect(fs.isFile("src/Workspace/GreyboxWorld.rbxmx")).toBe(true)
+			t.expect(fs.isFile("scripts/greybox_model.luau")).toBe(true)
+			t.expect(fs.isFile("scripts/generate_greybox.luau")).toBe(true)
+			local ignore = fs.readFile(".gitignore")
+			local patternAt = string.find(ignore, "*.rbxmx", 1, true)
+			local negationAt = string.find(ignore, "!src/Workspace/GreyboxWorld.rbxmx", 1, true)
+			t.expect(patternAt ~= nil).toBe(true)
+			t.expect(negationAt ~= nil).toBe(true)
+			t.expect(negationAt > patternAt).toBe(true)
+		end)
+	end)
+
+	t.describe("remotos authoreados y protocolo (R9/R14)", function()
+		local remotes = {
+			{
+				path = "src/ReplicatedStorage/Remotes/FishingRequest.model.json",
+				name = "FishingRequest",
+			},
+			{
+				path = "src/ReplicatedStorage/Remotes/FishingUpdate.model.json",
+				name = "FishingUpdate",
+			},
+		}
+		for _, remote in remotes do
+			t.it("existe " .. remote.name .. " como RemoteEvent authoreado en Rojo", function()
+				t.expect(fs.isFile(remote.path)).toBe(true)
+				local doc: any = serde.decode("json", fs.readFile(remote.path))
+				t.expect(doc.className).toBe("RemoteEvent")
+			end)
+		end
+
+		t.it("CastLine no aparece en ningún archivo de src/", function()
+			local files: { string } = {}
+			collectFiles("src", files, nil)
+			table.sort(files)
+			t.expect(#files > 0).toBe(true)
+			for _, path in files do
+				local source = fs.readFile(path)
+				if string.find(source, "CastLine", 1, true) ~= nil then
+					error(string.format("CastLine presente en %s", path), 2)
+				end
+			end
+		end)
+
+		t.it("FireAllClients prohibido en ServerScriptService y ServerStorage", function()
+			local files: { string } = {}
+			collectLuauFiles("src/ServerScriptService", files)
+			collectLuauFiles("src/ServerStorage", files)
+			table.sort(files)
+			t.expect(#files > 0).toBe(true)
+			for _, path in files do
+				local violations = scanSource(fs.readFile(path), { "FireAllClients" })
+				assertNoViolations(path, violations, "token prohibido")
+			end
+		end)
+
+		t.it(".castLine( aparece una sola vez fuera de FishingFlow y vive en el runner", function()
+			local files: { string } = {}
+			collectLuauFiles("src", files)
+			table.sort(files)
+			local hits: { { path: string, count: number } } = {}
+			local total = 0
+			for _, path in files do
+				if string.sub(path, -#"FishingFlow.luau") ~= "FishingFlow.luau" then
+					local count = countOccurrences(fs.readFile(path), ".castLine(")
+					if count > 0 then
+						table.insert(hits, { path = path, count = count })
+						total += count
+					end
+				end
+			end
+			t.expect(total).toBe(1)
+			t.expect(#hits).toBe(1)
+			t.expect(hits[1].path)
+				.toBe("src/ServerStorage/Fishing/Adapters/FishingCycleRunner.luau")
+			t.expect(hits[1].count).toBe(1)
 		end)
 	end)
 

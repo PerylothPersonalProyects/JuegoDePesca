@@ -8,6 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 local DataStoreService = game:GetService("DataStoreService")
 local MarketplaceService = game:GetService("MarketplaceService")
+local RunService = game:GetService("RunService")
 
 local analyticsOk, analyticsService = pcall(function()
 	return game:GetService("AnalyticsService")
@@ -24,10 +25,14 @@ end
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local GameConfig = requireAt(Shared, { "GameConfig" })
+local FishingConfig = requireAt(Shared, { "FishingConfig" })
 local SkinCatalog = requireAt(Shared, { "Passes", "SkinCatalog" })
 
 local FishingRules = requireAt(ServerStorage, { "Fishing", "Core", "FishingRules" })
 local FishingFlow = requireAt(ServerStorage, { "Fishing", "Core", "FishingFlow" })
+local SpotClaims = requireAt(ServerStorage, { "Fishing", "Core", "SpotClaims" })
+local RateBudget = requireAt(ServerStorage, { "Fishing", "Core", "RateBudget" })
+local FishingCycleRunner = requireAt(ServerStorage, { "Fishing", "Adapters", "FishingCycleRunner" })
 local ProfileSchema = requireAt(ServerStorage, { "Profiles", "Core", "ProfileSchema" })
 local ProfilePolicy = requireAt(ServerStorage, { "Profiles", "Core", "ProfilePolicy" })
 local DataStoreProfileStore =
@@ -144,20 +149,54 @@ local function drainPendingGlobal(): ()
 	end
 end
 
--- Evento servidor -> cliente para lanzar la caña (v1 no tiene UI todavía; el cliente puede escucharlo).
-local remotes = ReplicatedStorage:FindFirstChild("Remotes")
-if remotes == nil then
-	local folder = Instance.new("Folder")
-	folder.Name = "Remotes"
-	folder.Parent = ReplicatedStorage
-	remotes = folder
-end
-local castLineRemote = (remotes :: Instance):FindFirstChild("CastLine")
-if castLineRemote == nil then
-	local remote = Instance.new("RemoteEvent")
-	remote.Name = "CastLine"
-	remote.Parent = remotes
-	castLineRemote = remote
+-- Remotos authored en Rojo: intención cliente->server y facts privados server->dueño.
+local remotes = ReplicatedStorage:WaitForChild("Remotes")
+local requestRemote = remotes:WaitForChild("FishingRequest") :: RemoteEvent
+local updateRemote = remotes:WaitForChild("FishingUpdate") :: RemoteEvent
+
+-- Claims de spots, rate budget y runners: una instancia compartida de claims/budget por server.
+local claims = SpotClaims.new(FishingConfig)
+local budget = RateBudget.new(FishingConfig.Rate)
+local runners: { [number]: any } = {}
+local worldConnections: { RBXScriptConnection } = {}
+
+-- Prompts del mundo greybox: el Triggered reclama el spot y lanza el ciclo (server-side).
+local function connectWorldPrompts(): ()
+	local world = workspace:FindFirstChild("GreyboxWorld")
+	if world == nil then
+		warn(
+			string.format(
+				"[%s] GreyboxWorld ausente: pesca deshabilitada hasta sincronizar el mundo",
+				GameConfig.Name
+			)
+		)
+		return
+	end
+	for _, child in world:GetChildren() do
+		local spotId = child:GetAttribute("SpotId")
+		if FishingConfig.spotIndex(spotId) ~= nil then
+			local prompt = child:FindFirstChild("Prompt")
+			if prompt ~= nil and prompt:IsA("ProximityPrompt") then
+				table.insert(
+					worldConnections,
+					(prompt :: ProximityPrompt).Triggered:Connect(function(player: Player)
+						local runner = runners[player.UserId]
+						if runner ~= nil then
+							runner:onPromptTriggered(spotId)
+						end
+					end)
+				)
+			end
+		end
+	end
+	if #worldConnections == 0 then
+		warn(
+			string.format(
+				"[%s] GreyboxWorld sin spots con prompt: pesca deshabilitada",
+				GameConfig.Name
+			)
+		)
+	end
 end
 
 -- Reintento de carga con backoff simple para sesiones bloqueadas por error de load.
@@ -226,16 +265,47 @@ local function onPlayerAdded(player: Player): ()
 		)
 		scheduleLoadRetry(player.UserId, session)
 	end
+	-- Un runner por jugador: lee la sesión en vivo del mapa (sobrevive al retry de load).
+	local runner = FishingCycleRunner.new({
+		player = player,
+		config = FishingConfig,
+		hooks = {
+			getProfileSession = function()
+				return sessions[player.UserId]
+			end,
+			flow = flow,
+			claims = claims,
+			budget = budget,
+			sendFact = function(fact)
+				if player.Parent ~= nil then
+					updateRemote:FireClient(player, fact)
+				end
+			end,
+			nowMs = function()
+				return os.clock() * 1000
+			end,
+			rng = function()
+				return math.random()
+			end,
+		},
+	})
+	runner:start()
+	runners[player.UserId] = runner
 end
 
-(castLineRemote :: RemoteEvent).OnServerEvent:Connect(function(player: Player)
-	local session = sessions[player.UserId]
-	if session == nil then
-		return
+-- Intención del cliente (cast/reel): la valida el pipeline del runner (rate->forma->estado).
+requestRemote.OnServerEvent:Connect(function(player: Player, raw: any)
+	local runner = runners[player.UserId]
+	if runner ~= nil then
+		runner:onRequest(raw)
 	end
-	local result = flow.castLine(session)
-	if result.ok then
-		(castLineRemote :: RemoteEvent):FireClient(player, result)
+end)
+
+-- Único Heartbeat del server: avanza las máquinas (pique/escape) y prunea la zona.
+RunService.Heartbeat:Connect(function(dt: number)
+	local now = os.clock() * 1000
+	for _, runner in runners do
+		runner:tick(now, dt)
 	end
 end)
 
@@ -261,12 +331,19 @@ MarketplaceService.PromptGamePassPurchaseFinished:Connect(
 	end
 )
 
+connectWorldPrompts()
+
 Players.PlayerAdded:Connect(onPlayerAdded)
 for _, player in Players:GetPlayers() do
 	onPlayerAdded(player)
 end
 
 Players.PlayerRemoving:Connect(function(player: Player)
+	local runner = runners[player.UserId]
+	if runner ~= nil then
+		runner:destroy()
+		runners[player.UserId] = nil
+	end
 	local session = sessions[player.UserId]
 	if session == nil then
 		return
