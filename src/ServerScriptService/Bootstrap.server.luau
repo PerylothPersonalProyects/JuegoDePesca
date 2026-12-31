@@ -161,14 +161,16 @@ if castLineRemote == nil then
 end
 
 -- Reintento de carga con backoff simple para sesiones bloqueadas por error de load.
--- Si el jugador se va o la sesión deja de estar bloqueada, el loop termina solo.
-local function scheduleLoadRetry(userId: number): ()
+-- El loop queda atado a la sesión que lo lanzó (token de generación): si el jugador se va,
+-- vuelve a entrar o la sesión se recupera, el loop viejo muere. Tras el yield de `flow.join`
+-- se re-chequea identidad de sesión y de jugador antes de reasignar.
+local function scheduleLoadRetry(userId: number, session: any): ()
 	task.spawn(function()
+		local tracked = session
 		local delay = LOAD_RETRY_BASE_DELAY
 		while true do
 			task.wait(delay)
-			local current = sessions[userId]
-			if current == nil or not current.blocked then
+			if sessions[userId] ~= tracked or not tracked.blocked then
 				return
 			end
 			local player = Players:GetPlayerByUserId(userId)
@@ -176,6 +178,19 @@ local function scheduleLoadRetry(userId: number): ()
 				return
 			end
 			local retried = flow.join(player)
+			-- Re-chequeo post-yield: no pisar una sesión más nueva ni resucitar una ghost.
+			if sessions[userId] ~= tracked then
+				if sessions[userId] == nil then
+					-- El jugador se fue mientras se cargaba: limpiar el ranking local.
+					memoryLeaderboard.remove(userId)
+				end
+				return
+			end
+			if Players:GetPlayerByUserId(userId) ~= player then
+				sessions[userId] = nil
+				memoryLeaderboard.remove(userId)
+				return
+			end
 			if not retried.blocked then
 				sessions[userId] = retried
 				print(
@@ -188,6 +203,7 @@ local function scheduleLoadRetry(userId: number): ()
 				return
 			end
 			sessions[userId] = retried
+			tracked = retried
 			delay = math.min(delay * 2, LOAD_RETRY_MAX_DELAY)
 		end
 	end)
@@ -208,7 +224,7 @@ local function onPlayerAdded(player: Player): ()
 				tostring(session.blockReason)
 			)
 		)
-		scheduleLoadRetry(player.UserId)
+		scheduleLoadRetry(player.UserId, session)
 	end
 end
 
