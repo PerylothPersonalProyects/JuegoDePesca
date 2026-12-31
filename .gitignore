@@ -1,0 +1,10 @@
+# Rojo builds / place files
+/build/
+*.rbxlx
+*.rbxl
+*.rbxm
+*.rbxmx
+
+# OS / editores
+.DS_Store
+Thumbs.db
