@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="es">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Diseño (GDD) — Pesca Divertida</title>
+		<meta
+			name="description"
+			content="Diseño de juego del vertical v1 de Pesca Divertida: loop de pesca, rarezas y pesos, skins, leaderboards y analytics."
+		/>
+		<meta name="theme-color" content="#062B40" />
+		<link rel="icon" href="./assets/img/favicon.svg" type="image/svg+xml" />
+		<link rel="preload" href="./assets/fonts/lilita-one-latin.woff2" as="font" type="font/woff2" crossorigin />
+		<link rel="preload" href="./assets/fonts/nunito-latin-var.woff2" as="font" type="font/woff2" crossorigin />
+		<link rel="stylesheet" href="./tech.css" />
+	</head>
+	<body>
+		<a class="skip" href="#contenido">Saltar al contenido</a>
+
+		<header class="topbar">
+			<div class="wrap topbar__inner">
+				<p class="topbar__brand">Pesca Divertida <span>diseño de juego</span></p>
+				<nav class="topbar__nav" aria-label="Enlaces">
+					<a href="./index.html">Sitio principal</a>
+					<a href="./tech.html">Bitácora técnica</a>
+					<a href="./economy.html">Economía</a>
+					<a
+						href="https://github.com/PerylothPersonalProyects/JuegoDePesca"
+						target="_blank"
+						rel="noopener noreferrer"
+					>
+						Repositorio
+					</a>
+				</nav>
+			</div>
+		</header>
+
+		<main id="contenido">
+			<header class="t-hero">
+				<div class="wrap">
+					<h1>El diseño de juego</h1>
+					<p class="t-hero__lead">
+						Loop de pesca, rarezas y pesos, skins, leaderboards y analytics del vertical v1.
+						La economía completa (qué se vende y qué no) está en
+						<a href="./economy.html">Economía</a>.
+					</p>
+					<ul class="t-hero__meta">
+						<li>
+							<span>Versión</span>
+							<strong>0.1.0</strong>
+						</li>
+						<li>
+							<span>Documento</span>
+							<strong>GDD · v1</strong>
+						</li>
+						<li>
+							<span>Estado</span>
+							<strong>Implementado y testeado</strong>
+						</li>
+					</ul>
+
+					<nav class="toc" aria-label="Secciones de esta página">
+						<a href="#loop">Loop</a>
+						<a href="#rarezas">Rarezas y pesos</a>
+						<a href="#skins">Skins</a>
+						<a href="#leaderboards">Leaderboards</a>
+						<a href="#analytics">Analytics</a>
+					</nav>
+				</div>
+			</header>
+
+			<section class="t-section" id="loop" aria-labelledby="loop-titulo">
+				<div class="wrap">
+					<h2 id="loop-titulo">Loop principal</h2>
+					<p class="t-section__lead">Una tirada corta que se repite: lanzar, picar, pesar y sumar.</p>
+					<ul class="principles">
+						<li><strong>1. Lanzar la caña.</strong></li>
+						<li>
+							<strong>2. Picada.</strong>
+							<span>Cada tirada puede no picar nada (25&nbsp;% de no-picada); si pica, se decide rareza y peso.</span>
+						</li>
+						<li>
+							<strong>3. Rareza.</strong>
+							<span>Normal, raro o épico, con peso en kg dentro del rango de la rareza.</span>
+						</li>
+						<li>
+							<strong>4. Peso (kg).</strong>
+							<span>Se suma al total del jugador y al conteo de su rareza; el total define el ranking.</span>
+						</li>
+						<li>
+							<strong>5. Volver a lanzar.</strong>
+							<span>El ranking local se actualiza al instante y el perfil se guarda en el flush periódico.</span>
+						</li>
+					</ul>
+					<p>
+						Una tirada sin picada no devuelve rareza ni peso, no emite eventos y no toca el
+						perfil.
+					</p>
+				</div>
+			</section>
+
+			<section class="t-section" id="rarezas" aria-labelledby="rarezas-titulo">
+				<div class="wrap">
+					<h2 id="rarezas-titulo">Rarezas y pesos</h2>
+					<p class="t-section__lead">
+						<code>FishingRules</code> es la única fuente de verdad. Probabilidades
+						condicionadas a que pique (suman 1):
+					</p>
+
+					<div class="table-wrap">
+						<table>
+							<thead>
+								<tr>
+									<th scope="col">Rareza</th>
+									<th scope="col">Probabilidad</th>
+									<th scope="col">Peso mínimo</th>
+									<th scope="col">Peso máximo</th>
+								</tr>
+							</thead>
+							<tbody>
+								<tr>
+									<td><strong>normal</strong></td>
+									<td>60&nbsp;%</td>
+									<td>0.5 kg</td>
+									<td>2.5 kg</td>
+								</tr>
+								<tr>
+									<td><strong>raro</strong></td>
+									<td>30&nbsp;%</td>
+									<td>2.5 kg</td>
+									<td>5.0 kg</td>
+								</tr>
+								<tr>
+									<td><strong>épico</strong></td>
+									<td>10&nbsp;%</td>
+									<td>5.0 kg</td>
+									<td>10.0 kg</td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+				</div>
+			</section>
+
+			<section class="t-section" id="skins" aria-labelledby="skins-titulo">
+				<div class="wrap">
+					<h2 id="skins-titulo">Skins (Game Pass)</h2>
+					<p>
+						Cada pez (rareza) tiene una <strong>skin cosmética</strong> asociada, vendida como
+						<strong>Game Pass permanente</strong>. Si el jugador posee la skin en vivo al
+						capturar ese pez, la captura lleva esa skin; si no, ninguna.
+					</p>
+					<p>
+						El catálogo compartido vive en <code>Shared/Passes/SkinCatalog</code> y no
+						contiene lógica de recibos. Detalle de monetización, trial y revocación en
+						<a href="./economy.html">Economía</a>.
+					</p>
+				</div>
+			</section>
+
+			<section class="t-section" id="leaderboards" aria-labelledby="leaderboards-titulo">
+				<div class="wrap">
+					<h2 id="leaderboards-titulo">Leaderboards</h2>
+					<ul class="principles">
+						<li>
+							<strong>Local (server actual).</strong>
+							<span>Ranking en memoria de los jugadores presentes, ordenado por kg descendente (empate: UserId ascendente). Refleja cada captura al instante y se actualiza al salir un jugador.</span>
+						</li>
+						<li>
+							<strong>Global (universo).</strong>
+							<span><code>OrderedDataStore</code> con valores enteros en centi-kg (3.5&nbsp;kg = 350, que rankea sobre 3.4&nbsp;kg = 340). Se escribe <strong>solo</strong> en las ventanas de flush (nunca por captura) y se lee descendente.</span>
+						</li>
+					</ul>
+				</div>
+			</section>
+
+			<section class="t-section" id="analytics" aria-labelledby="analytics-titulo">
+				<div class="wrap">
+					<h2 id="analytics-titulo">Analytics</h2>
+					<ul class="principles">
+						<li>
+							<strong><code>fish_caught</code>.</strong>
+							<span>Una captura aplicada con rareza, peso y total. Una tirada sin picada no emite.</span>
+						</li>
+						<li>
+							<strong><code>pass_purchased</code>.</strong>
+							<span>Una sola vez por jugador y pase cuando el ownership permanente pasa a poseído durante la sesión; el ownership preexistente no emite y el trial no emite.</span>
+						</li>
+						<li>
+							<strong>Sink caído, sin drama.</strong>
+							<span>Un sink caído nunca afecta el gameplay ni el guardado.</span>
+						</li>
+					</ul>
+				</div>
+			</section>
+		</main>
+
+		<footer class="t-footer">
+			<div class="wrap t-footer__inner">
+				<p>Pesca Divertida · diseño de juego · v0.1.0</p>
+				<nav aria-label="Enlaces útiles">
+					<a href="./index.html">Sitio principal</a>
+					<a href="./tech.html">Bitácora técnica</a>
+					<a href="./economy.html">Economía</a>
+				</nav>
+			</div>
+		</footer>
+	</body>
+</html>

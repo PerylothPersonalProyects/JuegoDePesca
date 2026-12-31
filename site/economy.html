@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="es">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Economía — Pesca Divertida</title>
+		<meta
+			name="description"
+			content="Economía de Pesca Divertida (v1): los kilos son puntaje, no moneda; la única venta son skins cosméticas permanentes como Game Pass."
+		/>
+		<meta name="theme-color" content="#062B40" />
+		<link rel="icon" href="./assets/img/favicon.svg" type="image/svg+xml" />
+		<link rel="preload" href="./assets/fonts/lilita-one-latin.woff2" as="font" type="font/woff2" crossorigin />
+		<link rel="preload" href="./assets/fonts/nunito-latin-var.woff2" as="font" type="font/woff2" crossorigin />
+		<link rel="stylesheet" href="./tech.css" />
+	</head>
+	<body>
+		<a class="skip" href="#contenido">Saltar al contenido</a>
+
+		<header class="topbar">
+			<div class="wrap topbar__inner">
+				<p class="topbar__brand">Pesca Divertida <span>economía</span></p>
+				<nav class="topbar__nav" aria-label="Enlaces">
+					<a href="./index.html">Sitio principal</a>
+					<a href="./tech.html">Bitácora técnica</a>
+					<a href="./gdd.html">Diseño (GDD)</a>
+					<a
+						href="https://github.com/PerylothPersonalProyects/JuegoDePesca"
+						target="_blank"
+						rel="noopener noreferrer"
+					>
+						Repositorio
+					</a>
+				</nav>
+			</div>
+		</header>
+
+		<main id="contenido">
+			<header class="t-hero">
+				<div class="wrap">
+					<h1>La economía</h1>
+					<p class="t-hero__lead">
+						En una frase: <strong>los kilos son puntaje, no moneda</strong>. Lo que se vende,
+						cómo se valida la titularidad y qué queda para el v2.
+					</p>
+					<ul class="t-hero__meta">
+						<li>
+							<span>Versión</span>
+							<strong>0.1.0</strong>
+						</li>
+						<li>
+							<span>Monetización</span>
+							<strong>Skins · Game Pass</strong>
+						</li>
+						<li>
+							<span>Azar pago</span>
+							<strong>Ninguno (v1)</strong>
+						</li>
+					</ul>
+
+					<nav class="toc" aria-label="Secciones de esta página">
+						<a href="#kilos">Kilos ≠ moneda</a>
+						<a href="#venta">Qué se vende</a>
+						<a href="#ownership">Titularidad en vivo</a>
+						<a href="#cache">Cache de skins</a>
+						<a href="#v2">Fuera de alcance</a>
+					</nav>
+				</div>
+			</header>
+
+			<section class="t-section" id="kilos" aria-labelledby="kilos-titulo">
+				<div class="wrap">
+					<h2 id="kilos-titulo">Kilos ≠ moneda</h2>
+					<ul class="principles">
+						<li>
+							<strong>Los kilos miden progreso y ranking.</strong>
+							<span>No se gastan, no se compran y no se convierten en otra moneda.</span>
+						</li>
+						<li>
+							<strong>No hay moneda interna en v1.</strong>
+							<span>No hay coins, gemas ni tienda con precio en especie.</span>
+						</li>
+						<li>
+							<strong>El ranking global persiste centi-kg.</strong>
+							<span>El total se guarda como enteros en <code>OrderedDataStore</code>, solo para ordenar.</span>
+						</li>
+					</ul>
+				</div>
+			</section>
+
+			<section class="t-section" id="venta" aria-labelledby="venta-titulo">
+				<div class="wrap">
+					<h2 id="venta-titulo">Qué se vende</h2>
+					<ul class="principles">
+						<li>
+							<strong>Skins cosméticas permanentes de pez.</strong>
+							<span>La única venta, como <strong>Game Pass</strong> de Roblox (una por pez del catálogo <code>Shared/Passes/SkinCatalog</code>).</span>
+						</li>
+						<li>
+							<strong>Puramente cosméticas.</strong>
+							<span>No dan bonus de peso, ni probabilidad, ni ventaja competitiva.</span>
+						</li>
+						<li>
+							<strong>Sin azar pago.</strong>
+							<span>v1 no vende ítems aleatorios ni cajas/loot: no hay odds que declarar porque no hay azar pago.</span>
+						</li>
+						<li>
+							<strong>PassIds placeholders.</strong>
+							<span>Los <code>passId</code> del catálogo son <code>9000001–9000003</code> hasta crear los Game Pass reales en el lugar publicado.</span>
+						</li>
+					</ul>
+				</div>
+			</section>
+
+			<section class="t-section" id="ownership" aria-labelledby="ownership-titulo">
+				<div class="wrap">
+					<h2 id="ownership-titulo">Titularidad en vivo</h2>
+					<p class="t-section__lead">
+						La verdad es el ownership de Roblox, no un flag local. Se resuelve en vivo con
+						<code>GetPassOwnershipAsync</code>.
+					</p>
+					<div class="table-wrap">
+						<table>
+							<thead>
+								<tr>
+									<th scope="col">Caso</th>
+									<th scope="col">Condición</th>
+									<th scope="col">Resultado</th>
+								</tr>
+							</thead>
+							<tbody>
+								<tr>
+									<td><strong>Permanente</strong></td>
+									<td><code>Owned == true</code> · <code>Active == true</code> · sin <code>EndTime</code></td>
+									<td>Skin habilitada y persistida en <code>ownedSkins</code></td>
+								</tr>
+								<tr>
+									<td><strong>Trial</strong></td>
+									<td><code>Owned == false</code> · <code>Active == true</code></td>
+									<td>Acceso temporal en runtime; no se persiste ni emite <code>pass_purchased</code></td>
+								</tr>
+								<tr>
+									<td><strong>Denegado</strong></td>
+									<td><code>Active == false</code> (o error de la API)</td>
+									<td>La skin no habilita (aunque <code>Owned</code> sea <code>true</code>): inactivo, vencido o revocado</td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+					<p>
+						No se usa <code>UserOwnsGamePassAsync</code> ni el flag <code>wasPurchased</code>
+						del prompt como verdad: ante una revocación en vivo, la skin deja de habilitarse en
+						la próxima consulta.
+					</p>
+				</div>
+			</section>
+
+			<section class="t-section" id="cache" aria-labelledby="cache-titulo">
+				<div class="wrap">
+					<h2 id="cache-titulo"><code>ownedSkins</code> es solo cache</h2>
+					<ul class="principles">
+						<li>
+							<strong>Solo se persiste lo que el vivo confirma.</strong>
+							<span>La cache guarda únicamente lo permanente (<code>Owned == true</code>).</span>
+						</li>
+						<li>
+							<strong>La cache nunca otorga.</strong>
+							<span>Si el ownership en vivo niega, la cache no habilita; se reconcilia contra el vivo.</span>
+						</li>
+						<li>
+							<strong>El trial nunca se persiste.</strong>
+							<span>No entra a <code>ownedSkins</code> ni emite <code>pass_purchased</code>.</span>
+						</li>
+						<li>
+							<strong>Guardado atómico.</strong>
+							<span>Los datos se escriben con <code>UpdateAsync</code> transform-only (sin <code>SetAsync</code>), key <code>Player_&lt;UserId&gt;</code>.</span>
+						</li>
+					</ul>
+				</div>
+			</section>
+
+			<section class="t-section" id="v2" aria-labelledby="v2-titulo">
+				<div class="wrap">
+					<h2 id="v2-titulo">Fuera de alcance en v1</h2>
+					<p class="t-section__lead">
+						Pensado y documentado como v2, no se implementa ni se promete en este vertical:
+					</p>
+					<ul class="principles">
+						<li><strong>Cebos pagos</strong><span>e ítems consumibles pagos.</span></li>
+						<li><strong>ProcessReceipt</strong><span>/ recibos de Dev Products / ledger de compras.</span></li>
+						<li><strong>PolicyService</strong><span>y controles de cumplimiento para ítems aleatorios pagos.</span></li>
+						<li><strong>Odds</strong><span>/ probabilidades declaradas para cajas o sorteos pagos.</span></li>
+						<li><strong>LogEconomyEvent</strong><span>y eventos de economía de Roblox (v1 usa eventos custom).</span></li>
+						<li><strong>Moneda gastable</strong><span>o conversión de kg a premios.</span></li>
+					</ul>
+				</div>
+			</section>
+		</main>
+
+		<footer class="t-footer">
+			<div class="wrap t-footer__inner">
+				<p>Pesca Divertida · economía · v0.1.0</p>
+				<nav aria-label="Enlaces útiles">
+					<a href="./index.html">Sitio principal</a>
+					<a href="./tech.html">Bitácora técnica</a>
+					<a href="./gdd.html">Diseño (GDD)</a>
+				</nav>
+			</div>
+		</footer>
+	</body>
+</html>
